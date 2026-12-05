@@ -24,7 +24,11 @@ workflows:
         script: |
           sed -i '' "s/com.jimtackman.grannyswill/$BUNDLE_ID/g" ios/App/App.xcodeproj/project.pbxproj capacitor.config.json
       - name: Copy game into the app
-        script: npx cap sync ios
+        script: |
+          npx cap sync ios
+          # Capacitor 9 needs iOS 16+
+          sed -i '' 's/\.iOS(\.v15)/.iOS(.v16)/' ios/App/CapApp-SPM/Package.swift
+          sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/IPHONEOS_DEPLOYMENT_TARGET = 16.0;/g' ios/App/App.xcodeproj/project.pbxproj
       - name: Signing
         script: xcode-project use-profiles
       - name: Build number
