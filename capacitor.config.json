@@ -1,0 +1,15 @@
+{
+  "appId": "com.yourname.grannyswill",
+  "appName": "Granny's Will",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#f6e7df",
+    "scrollEnabled": true,
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 1500, "launchAutoHide": false, "backgroundColor": "#7a3c62", "showSpinner": false },
+    "LocalNotifications": { "iconColor": "#7a3c62" }
+  }
+}

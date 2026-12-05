@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Granny’s Will</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+/* VOICE: busig, varm svensk vardagskomedi i fem kapitel
+   IDEA: mormors lägenhet som ett dockskåp, ett rum i taget
+   PICTURE: rummet fyller skärmen – tryck på mormor, Mittens, skåp och släktingar
+   COLOUR and TYPE: tapetrosa, djup plommon, senapsgul accent; Baloo 2 + Nunito
+   LAYOUT: status, tips, rummet, rumsknappar, mål och mätare */
+:root{color-scheme:light dark;--bg:light-dark(#f6e7df,#22161f);--ink:light-dark(#2d1b28,#f6e7df);--card:light-dark(#fff8f3,#311f2c);--plum:light-dark(#6b2d5c,#e3a6cf);--mus:#e2a83a;--soft:light-dark(#ead3c8,#46303f);--red:#c8372d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:720px;margin:0 auto;padding:10px max(3vw,10px) 40px}
+button{font:800 15px/1.2 Nunito,system-ui,sans-serif;min-height:46px;border:0;border-radius:14px;padding:10px 12px;cursor:pointer;background:var(--plum);color:var(--bg)}
+button:active{transform:scale(.97)}button:focus-visible{outline:3px solid var(--mus);outline-offset:2px}
+button.alt{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--plum)}
+button.hit{background:var(--red);color:#fff}button.gold{background:var(--mus);color:#2d1b28}
+button:disabled{opacity:.45}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+h1{font-size:clamp(24px,6vw,34px);color:var(--plum)}
+.pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pill{font-weight:800;background:var(--card);border-radius:999px;padding:4px 11px;white-space:nowrap;font-size:14px}
+.pill.kr{background:var(--mus);color:#2d1b28}.pill.ork{color:var(--red);letter-spacing:1px}
+.small{min-height:36px;padding:5px 12px;border-radius:999px;font-size:14px}
+.sus{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;background:var(--card);border-radius:14px;padding:7px 12px;margin-top:8px;font-weight:800;font-size:14px}.sus .track{height:12px}.sus em{font-style:normal;white-space:nowrap}.hint{background:var(--mus);color:#2d1b28;border-radius:14px;padding:8px 12px;font-weight:800;margin:8px 0;font-size:15px}
+</style>
+<div class="top"><h1>Granny’s Will</h1><div class="pills"><button class="small hit" id="trainBtn">Mini-games</button><button class="small gold" id="shopBtn">Shop</button><button class="small gold" id="borsBtn">Stocks</button><button class="small alt" id="menuBtn">Menu</button></div></div>
+<div class="pills" style="margin-top:6px"><span class="pill" id="clock"></span><span class="pill kr" id="kr"></span><span class="pill" id="jw"></span><span class="pill ork" id="ork"></span><span class="pill" id="carry"></span></div>
+<div class="sus" id="sus"></div>
+<div class="hint" id="hint"></div>
+
+<style>
+.stage{position:relative;border-radius:20px;overflow:hidden;box-shadow:0 10px 26px #0003;background:#4a2340}
+#scene svg{display:block;width:100%;height:auto}
+[data-h]{cursor:pointer}
+[data-h]:hover>.hl{opacity:1}
+.hl{opacity:0;transition:opacity .2s}
+.bang{animation:bob 1s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.angry{animation:shk .25s linear infinite}
+@keyframes shk{25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+.banner{position:absolute;left:50%;top:8px;transform:translate(-50%,-220%);width:min(94%,520px);background:var(--red);color:#fff;font-weight:800;border-radius:14px;padding:8px 12px;box-shadow:0 6px 18px #0005;transition:transform .35s;font-size:15px;text-align:center;z-index:2}
+.banner.on{transform:translate(-50%,0)}
+.banner small{display:block;font-weight:700;opacity:.92;font-size:13px}
+.toast{margin-top:8px;min-height:44px;background:var(--card);color:var(--ink);border-radius:14px;padding:9px 12px;font-weight:700;font-size:15px;transition:opacity .3s;opacity:0}
+.toast b{color:var(--plum)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.rooms{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
+.rooms button{position:relative;min-height:52px;padding:6px 2px;font-size:13px;hyphens:manual;overflow-wrap:anywhere;background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--soft)}
+.rooms button.on{background:var(--plum);color:var(--bg);box-shadow:none}
+.rooms button i{position:absolute;top:5px;right:6px;width:11px;height:11px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--card)}
+</style>
+<div class="stage"><div id="scene"></div><div class="banner" id="banner"></div></div>
+<div class="sheet" id="sheet"><div class="in"><h3 id="shT"></h3><p id="shP"></p><div class="btns" id="shB"></div></div></div>
+<div class="toast" id="toast"></div>
+<div class="chips" id="chips"></div>
+<nav class="rooms" id="rooms"></nav>
+
+<style>
+.panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:14px}
+@media(max-width:560px){.panel{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:16px;padding:10px 14px}
+.card h2{font-size:19px;color:var(--plum);margin-bottom:4px}
+.goal{display:flex;gap:8px;align-items:baseline;font-size:15px;margin:3px 0}
+.goal b{flex:none;width:1.2em;color:var(--plum)}.goal.done{opacity:.6;text-decoration:line-through}
+.bar{display:grid;grid-template-columns:6.2em minmax(0,1fr);align-items:center;gap:8px;font-size:14px;margin:3px 0}
+.track{height:11px;background:var(--soft);border-radius:99px;overflow:hidden}
+.fill{height:100%;border-radius:99px;transition:width .4s,background .4s}
+.money{font-weight:800;font-size:14px;margin-top:4px}
+.foot{font-size:14px;opacity:.75;text-align:center;margin:12px 0 0}
+</style>
+<div class="panel"><div class="card"><h2 id="gTitle">Today’s goals</h2><div id="goals"></div></div><div class="card" id="bars"></div></div>
+<p class="foot">Granny’s Will · tap things in the room · time stands still while a menu is open · saves automatically in this browser</p>
+
+<style>
+.sheet{display:none;margin-top:8px}
+.sheet.on{display:block;animation:shIn .18s ease-out}@keyframes shIn{from{opacity:0;transform:translateY(-6px)}}
+.sheet .in{background:var(--card);border-radius:18px;padding:12px;box-shadow:0 0 0 3px var(--plum)}
+.sheet h3{font-size:24px;color:var(--plum);margin-bottom:2px}
+.sheet p{margin:0 0 10px;font-size:15px;opacity:.85}
+.sheet .btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sheet .btns button.full{grid-column:1/-1}
+.shade{position:fixed;inset:0;background:#2d1b2866;z-index:7;display:none}.shade.on{display:block}
+.modal{position:fixed;inset:0;background:#2d1b28c8;display:none;place-items:center;padding:16px;z-index:9}
+.modal.on{display:grid}
+.box.wide{max-width:760px;padding:10px 8px}@media(max-width:560px){.modal{padding:6px}}
+.box{background:var(--card);border-radius:22px;padding:20px;max-width:420px;width:100%;text-align:center;max-height:92vh;overflow:auto}
+.box h2{font-size:30px;color:var(--plum);margin-bottom:6px}
+.box p{margin:8px 0}
+.big{font-family:"Baloo 2",sans-serif;font-size:38px;font-weight:800;color:var(--plum);margin:4px 0}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.row button{flex:1 1 130px}
+.pc{position:relative;width:96px;height:132px;border-radius:12px;background:#fff;color:#2d1b28;display:inline-grid;place-items:center;font:800 30px "Baloo 2",sans-serif;box-shadow:0 4px 12px #0003;margin:6px}
+.pc.back{background:repeating-linear-gradient(45deg,#6b2d5c 0 8px,#874079 8px 16px);color:#fff}
+.lot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.lot button{min-height:110px;font-size:15px;background:repeating-linear-gradient(45deg,#e2a83a 0 10px,#eab95a 10px 20px);color:#2d1b28}
+.lot button.open{background:var(--soft);color:var(--ink)}
+.lot button.bad{background:var(--red);color:#fff}
+.arena{position:relative;height:260px;border-radius:16px;background:var(--soft);margin-top:10px;overflow:hidden;touch-action:manipulation}
+.arena button{position:absolute;transition:left .25s,top .25s;width:96px;min-height:56px;background:var(--red);color:#fff}
+.timer{height:10px;border-radius:9px;background:var(--soft);overflow:hidden;margin-top:8px}.timer i{display:block;height:100%;background:var(--red)}
+.shop{display:grid;gap:8px;text-align:start;margin-top:10px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--bg);border-radius:14px;padding:10px 12px}
+.item b{display:block}.item span{font-size:14px;opacity:.8}.item button{flex:none;white-space:nowrap}
+.film .sub{background:#111;color:#fff;font-weight:800;border-radius:10px;padding:8px 10px;min-height:46px;margin:8px 0 0;font-size:16px}.film svg{width:100%;border-radius:12px;display:block}
+.fl [class]{transform-box:fill-box;transform-origin:center}
+@keyframes slR{from{transform:translateX(-230px)}}.slR{animation:slR .9s cubic-bezier(.2,.8,.3,1) both}
+@keyframes slL{from{transform:translateX(230px)}}.slL{animation:slL .9s cubic-bezier(.2,.8,.3,1) both}
+@keyframes drp{from{transform:translateY(-170px)}}.drp{animation:drp .7s cubic-bezier(.5,0,.6,1.5) both}
+@keyframes pp{from{transform:scale(0) rotate(-12deg)}}.pp{animation:pp .45s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes zm{to{transform:scale(2.3)}}.zm{animation:zm 2.4s ease-in-out both}
+@keyframes fal{to{transform:translate(30px,28px) rotate(-90deg)}}.fal{animation:fal 1.8s ease-in both}
+@keyframes flt{from{transform:translateY(0);opacity:1}to{transform:translateY(-50px);opacity:0}}.flt{animation:flt 1.4s ease-out infinite}
+@keyframes shk2{25%{transform:translate(-3px,1px)}75%{transform:translate(3px,-1px)}}.shk{animation:shk2 .12s linear infinite}
+@keyframes bl{50%{opacity:0}}.bl{animation:bl .6s steps(1) infinite}
+@keyframes drw{to{stroke-dashoffset:0}}.drw{stroke-dasharray:420;stroke-dashoffset:420;animation:drw 1.4s ease-in-out forwards}
+@keyframes jmp{50%{transform:translateY(-16px)}}.jmp{animation:jmp .5s ease-in-out infinite}
+@keyframes fly{to{transform:translate(70px,-130px) rotate(400deg)}}.fly{animation:fly 1.1s ease-in both}
+@keyframes unr{from{transform:scaleY(0)}}.unr{animation:unr 1s ease-out both;transform-origin:top}
+.swell,.tth1,.tth2,.tth3{transform-box:fill-box;transform-origin:center}@keyframes swell{from{transform:scale(0)}}.swell{animation:swell .5s cubic-bezier(.3,1.6,.5,1) both}@keyframes tth1{to{transform:translate(-80px,-30px) rotate(420deg);opacity:0}}@keyframes tth2{to{transform:translate(70px,-50px) rotate(-400deg);opacity:0}}@keyframes tth3{to{transform:translate(15px,-80px) rotate(520deg);opacity:0}}.tth1{animation:tth1 1s ease-out forwards}.tth2{animation:tth2 1s ease-out .05s forwards}.tth3{animation:tth3 1s ease-out .1s forwards}@keyframes cuIn{from{transform:scale(.2);opacity:0}}.cuIn{animation:cuIn .18s ease-out both;transform-box:view-box;transform-origin:150px 82px}
+.stars{font-size:32px;color:var(--mus);letter-spacing:4px}
+.gl{text-align:start;margin:10px 0}
+</style>
+<div class="shade" id="shade"></div>
+<div class="modal" id="modal"><div class="box" id="box"></div></div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+window.addEventListener('error',()=>{try{busy=false;document.getElementById('sheet').classList.remove('on');const m=document.getElementById('modal');if(m.classList.contains('on')&&!m.querySelector('button')){m.classList.remove('on')}}catch(e){}});
+const cl=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const fmt=n=>'$'+Math.round(n/10).toLocaleString('en-US');
+const hhmm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(Math.floor(m%60)).padStart(2,'0');
+const ROOMS={vard:'Living room',kok:'Kitchen',bad:'Bathroom',sov:'Bedroom',hall:'Hallway'};
+const RLONG={vard:'the living room',kok:'the kitchen',bad:'the bathroom',sov:'the bedroom',hall:'the hallway'};
+const KIN={roger:['Cousin Roger','#2f7d8c','Granny! Have you thought about selling the summer cottage?'],gunilla:['Aunt Gloria','#b8476b','Just sign here, Mom. It’s a mere formality.'],sten:['Uncle Stan','#5b5f6b','How much do you actually have in the bank?'],chip:['Chip Vanderholt III','#1f3a68','Grandma Maggie! The family wants you back in Boston. And the money.'],lennart:['Uncle Leonard','#56708c','Hi… I think I’m your mom’s brother. I have a letter from 1968.'],dolores:['Cousin Dolores','#d4708f','Darling! I’m your cousin from Florida. Where’s the will?'],bengt:['Son-in-law Brad','#8c6a2f','I’ve got a crypto thing that pays 400 percent!']};
+
+/* ---------- egna namn ---------- */
+const sN=n=>{const p=String(n).split(' ');return/Vanderholt/.test(n)?p[0]:(p[1]||p[0])};
+const NDEF={roger:'Roger',gunilla:'Gloria',sten:'Stan',bengt:'Brad',dolores:'Dolores',lennart:'Leonard',chip:'Chip'};
+const KIN0=JSON.parse(JSON.stringify(KIN));
+let NAMES=(()=>{try{return Object.assign({},NDEF,JSON.parse(localStorage.getItem('mormor-names'))||{})}catch(e){return Object.assign({},NDEF)}})();
+const rnRe=new RegExp('(?<![A-Za-zÅÄÖåäöéü])('+Object.values(NDEF).join('|')+')','g');
+const rn=s=>typeof s==='string'&&Object.keys(NDEF).some(k=>NAMES[k]!==NDEF[k])?s.replace(rnRe,m=>{const k=Object.keys(NDEF).find(k=>NDEF[k]===m);return NAMES[k]||m}):s;
+function applyNames(){for(const k in NDEF)if(KIN[k])KIN[k][0]=KIN0[k][0].replace(NDEF[k],NAMES[k]);}
+applyNames();
+function nameMenu(){
+ const T={roger:'Cousin',gunilla:'Aunt',sten:'Uncle',bengt:'Son-in-law',dolores:'Cousin',lennart:'Uncle',chip:'The American cousin'};
+ modal(`<h2>Rename the family</h2><p style="font-size:14px">Type in the names of your own relatives. First names only.</p><div class="shop">${Object.keys(NDEF).map(k=>`<label class="item" style="cursor:text"><div><b>${T[k]}</b><span>From the start: ${NDEF[k]}</span></div><input data-nm="${k}" maxlength="14" style="font:700 16px Nunito,sans-serif;width:9em;padding:8px 10px;border-radius:10px;border:2px solid var(--plum);background:var(--card);color:var(--ink)"></label>`).join('')}</div><div class="row"><button id="nsave">Save</button><button id="nreset" class="alt">Reset</button><button id="nback" class="alt">Back</button></div>`);
+ $('box').querySelectorAll('[data-nm]').forEach(i=>i.value=NAMES[i.dataset.nm]);
+ $('nsave').onclick=()=>{$('box').querySelectorAll('[data-nm]').forEach(i=>{let v=i.value.replace(/[^A-Za-zÅÄÖåäöÉéÜü\- ]/g,'').trim().split(' ')[0];NAMES[i.dataset.nm]=v?v[0].toUpperCase()+v.slice(1):NDEF[i.dataset.nm]});try{localStorage.setItem('mormor-names',JSON.stringify(NAMES))}catch(e){}applyNames();for(const k of S.kin)k.n=KIN[k.id][0];sfx('win');menu()};
+ $('nreset').onclick=()=>{NAMES=Object.assign({},NDEF);try{localStorage.removeItem('mormor-names')}catch(e){}applyNames();for(const k of S.kin)k.n=KIN[k.id][0];menu()};
+ $('nback').onclick=menu;
+}
+
+/* ---------- kapitel ---------- */
+const CH=[null,
+ {t:'The First Day',txt:'You love Granny – for real. Mom asked you to look after her and her cat Mittens for a while. Today is about everyday life: clean, cook, feed Mittens and get to know Granny.',end:1260,
+  goals:[['Deep-clean the apartment (mop in the bathroom)',s=>s.c.clean>=1],['Feed Mittens',s=>s.c.fed>=1],['Give Granny two meals',s=>s.c.meals>=2],['Talk to Granny',s=>s.c.talk>=1]],
+  ev:[]},
+ {t:'Mittens Ran Away!',txt:'When you walk in, Mittens is gone and Granny is in despair. She must be somewhere in the apartment…',end:1260,start:()=>{S.catLost=true;S.catHid=rnd(['kok','bad','sov','hall'])},
+  goals:[['Find Mittens',s=>s.c.found>=1],['Feed Mittens',s=>s.c.fed>=1],['Help Granny after the accident',s=>s.c.olycka>=1],['Play cards with Granny',s=>s.c.cards>=1]],
+  ev:[[840,()=>accident()]]},
+ {t:'The Family Finds Us',txt:'Word has spread in the family that you visit Granny every day. Now they’re showing up – Aunt Gloria with a “little paper” and Cousin Roger with big plans. The phone in the hallway now calls a lawyer, just in case.',end:1260,
+  goals:[['Stop Gloria’s form',s=>s.c.blank>=1],['Chase out Cousin Roger',s=>s.kin.every(k=>k.id!=='roger')&&s.ev[1]],['Give both medicines',s=>s.med1&&s.med2],['Talk to Granny',s=>s.c.talk>=1]],
+  ev:[[660,()=>spawnKin('gunilla',true)],[900,()=>spawnKin('roger')]]},
+ {t:'Christmas Eve',txt:'Merry Christmas! The whole family is coming over today – and they all have their eye on the inheritance. Cook the Christmas dinner, buy a present in the shop and keep the guests in line.',end:1260,
+  goals:[['Serve the Christmas dinner',s=>s.c.jul>=1],['Give Granny a Christmas present',s=>s.c.gift>=1],['Chase out all four relatives',s=>s.c.kin>=4]],
+  ev:[[600,()=>spawnKin('roger')],[750,()=>spawnKin('gunilla')],[900,()=>spawnKin('sten')],[1050,()=>spawnKin('bengt')]]},
+ {t:'The Stocks',txt:'Granny has a secret stock portfolio – Swedish Herring Co and Northland Mining. Brad the son-in-law found out and shows up with his “BradCoin”. Check the Stock Market up top.',end:1260,
+  goals:[['Talk stocks with Granny',s=>s.talked.includes('coin')],['Chase out Son-in-law Brad',s=>s.c.kin>=1],['Granny’s fortune over $85,000',s=>total()>=850000],['Give both medicines',s=>s.med1&&s.med2]],
+  ev:[[690,()=>spawnKin('bengt')]]},
+ {t:'Unknown Relatives',txt:'The doorbell rings early. Someone claims to be related to Granny – and nobody has ever heard of them. And that’s not the only surprise today…',end:1260,
+  start:()=>{qf=['crash',{}];if(S.mp.krypto>0||S.yp.krypto>0)setTimeout(()=>notify('BradCoin crashed by 90 %!',S.mp.krypto>0?'Granny’s crypto money is almost gone. Maybe the lawyer can cancel the purchase.':'Your BradCoins are almost worthless.'),800)},
+  goals:[['Expose the fake relative',s=>s.c.fake>=1],['Invite Uncle Leonard for coffee with Granny',s=>s.c.lennart>=1],['Feed Mittens',s=>s.c.fed>=1]],
+  ev:[[540,()=>spawnKin('dolores')],[780,()=>spawnKin('lennart')],[1020,()=>spawnKin('roger')]]},
+ {t:'The Secret',txt:'A registered letter has arrived from New York. Granny looks pale. Today the truth comes out – and someone from America is on the way.',end:1260,
+  goals:[['Let Granny tell her secret',s=>s.talked.includes('hemlis')],['Chase out Chip Vanderholt III',s=>!!s.chipOut],['Chase out Roger and Gloria',s=>s.c.kin>=3],['Granny happier than 60',s=>s.glad>=60]],
+  ev:[[570,()=>{notify('Lawyer Goldstein from New York rings the doorbell.','He leaves an envelope for Granny and goes. Talk to her!');queueFilm('hemlis')}],[780,()=>spawnKin('chip')],[930,()=>spawnKin('roger')],[1050,()=>spawnKin('gunilla')]]},
+ {t:'The Notary Arrives',txt:'The notary arrives at 3 pm. This is no longer about $85,000 – the family here and in Boston have both hired lawyers. Talk to Granny about the trust fund, keep her happy – and protect yourself.',end:900,
+  goals:[['Granny happier than 70 at 3 pm',s=>s.glad>=70],['No relatives left at 3 pm',s=>!s.kin.length],['Trust over 60',s=>s.fort>=60],['Get will protection from a lawyer',s=>!!s.law]],
+  ev:[[570,()=>spawnKin('sten')],[660,()=>{if(!S.chipOut)spawnKin('chip')}],[720,()=>{if(!S.fakeOut)spawnKin('dolores')}]]}];
+const STOCK={sill:'Herring & Co',gruv:'Northern Mining Inc',krypto:'BradCoin'};
+const total=()=>S.formo+Object.keys(STOCK).reduce((s,k)=>s+(S.mp[k]||0)*S.px[k],0);
+const ytot=()=>Object.keys(STOCK).reduce((s,k)=>s+(S.yp[k]||0)*S.px[k],0);
+function newPrices(){S.prev=Object.assign({},S.px);S.px.sill=Math.round(S.px.sill*(1+(Math.random()-.45)*.08));S.px.gruv=Math.round(S.px.gruv*(1+(Math.random()-.5)*.3));S.px.krypto=S.dag===5?14:S.dag===6?1.2:S.dag>=7?.8:10}
+function buyCoin(){const n=Math.floor(100000/S.px.krypto);S.formo-=100000;S.mp.krypto=(S.mp.krypto||0)+n;S.coinPaid=(S.coinPaid||0)+100000}
+
+const PL={pel:{n:'The geranium',room:'vard',x:378,y:150,st:['a small shoot','a little plant','a lush plant','buds','in full bloom']},kry:{n:'The herbs',room:'kok',x:128,y:128,st:['seeds in the soil','small sprouts','small leaves','fragrant basil','a real herb bush']},ros:{n:'Granny’s rose',room:'sov',x:248,y:112,st:['a dry stick','new shoots','green leaves','a rosebud','a blooming rose']}};
+const plDef=()=>({pel:{w:70,s:1,sum:0,n:0},kry:{w:50,s:0,sum:0,n:0},ros:{w:40,s:0,sum:0,n:0}});
+/* ---------- tillstånd ---------- */
+const newDay=()=>({min:420,med1:false,med2:false,c:{clean:0,talk:0,meals:0,fed:0,cards:0,kin:0,blank:0,loot:0,found:0,olycka:0,jul:0,gift:0,fake:0,lennart:0},searched:{},ev:{},got:{},kin:[],catLost:false,catHid:null,olycka:false,catNext:0,catMove:0,intro:false,evc:0,wish:rnd(['semla','blommor','promenad','bingo','album','dans','kottbullar']),wishDone:0,wallet:null,walletAt:600+Math.floor(Math.random()*400),stole:0,called:0});
+const fresh=()=>Object.assign({dag:1,mat:70,glad:65,halsa:85,katMat:80,katGlad:70,stad:70,fort:50,miss:15,calm:1,pl:plDef(),plFed:{},talked:[],formo:600000,mp:{sill:1000,gruv:400,krypto:0},yp:{sill:0,gruv:0,krypto:0},px:{sill:120,gruv:340,krypto:10},prev:{sill:120,gruv:340,krypto:10},law:0,fakeOut:0,coinPaid:0,lawCost:0,kr:0,jewels:[],upg:{},room:'vard',catRoom:'vard',carry:null,ork:5,end:null},newDay());
+let S=fresh();
+try{const s=JSON.parse(localStorage.getItem('granny-en1'));if(s&&s.dag){if(!s.mp)s.formo-=256000;if(!s.pl)s.pl=plDef();S=Object.assign(fresh(),s)}}catch(e){}
+const save=()=>{try{localStorage.setItem('granny-en1',JSON.stringify(S))}catch(e){}};
+const ch=()=>CH[S.dag];
+const catAngry=()=>!S.catLost&&S.katMat<25;
+const medDue=()=>(S.min>=480&&S.min<720&&!S.med1)||(S.min>=1020&&!S.med2);
+const meal=()=>S.min<600?'oatmeal':S.min<780?'meatballs':S.min<960?'coffee and a bun':'fish soup';
+const ITEM={ros:()=>'a freshly picked rose',semla:()=>'freshly baked cream buns',blommor:()=>'flowers for Granny',planbok:()=>'Granny’s wallet',mat:()=>'plate of '+meal(),jul:()=>'the Christmas dinner',klapp:()=>'the Christmas present',medicin:()=>'the medicine',kattmat:()=>'cat food',klader:()=>'clean clothes',kvast:()=>'the broom'};
+
+/* ---------- ljud, notiser ---------- */
+let snd=true,ac=null,tT,bT;
+function sfx(k){if(!snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const m={coin:[880,1500,.16,'square'],pick:[520,700,.08,'triangle'],hit:[200,70,.16,'sawtooth'],hiss:[900,300,.3,'sawtooth'],bell:[660,880,.45,'triangle'],bad:[300,120,.35,'square'],win:[520,1040,.3,'triangle'],squeak:[1300,2600,.45,'sine']}[k];const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=m[3];o.frequency.setValueAtTime(m[0],t);o.frequency.exponentialRampToValueAtTime(m[1],t+m[2]);g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+m[2]+.05);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+m[2]+.08)}catch(e){}}
+
+function say(who,t){who=rn(who);t=rn(t);const e=$('toast');e.innerHTML='';const b=document.createElement('b');b.textContent=who+': ';e.append(b,t);e.style.opacity=1;clearTimeout(tT);tT=setTimeout(()=>e.style.opacity=.35,6000)}
+function notify(t,s){t=rn(t);s=rn(s);const e=$('banner');e.textContent=t;if(s){const m=document.createElement('small');m.textContent=s;e.append(m)}e.classList.add('on');try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(x){}clearTimeout(bT);bT=setTimeout(()=>e.classList.remove('on'),5000)}
+
+/* ---------- tid och händelser ---------- */
+let busy=false;
+function decay(m){
+ if(S.calm)m*=.5;
+ S.mat-=.11*m;S.glad-=(S.olycka?.25:.06)*(S.catLost?2:1)*m;S.katMat-=(S.upg.lucka?.05:.1)*m;S.katGlad-=.05*m;S.stad-=(S.upg.robot?0:.05)*m;
+ if(S.min>720&&!S.med1)S.halsa-=.06*m;if(S.min>1140&&!S.med2)S.halsa-=.06*m;if(S.mat<20)S.halsa-=.08*m;if(S.upg.rullator)S.halsa+=.02*m;
+ for(const k of S.kin)if(k.room==='vard'){S.formo=Math.max(0,S.formo-180*m);S.fort-=.04*m}
+ const avg=(S.mat+S.glad+S.halsa+S.katMat+S.stad)/5;S.fort+=avg>=60?.01*m:avg<35?-.02*m:0;
+ if(S.glad>60)S.miss-=.012*m;for(const id in S.pl){const q=S.pl[id];q.w=Math.max(0,q.w-.07*m);q.sum+=q.w*m;q.n+=m}
+ for(const k of ['mat','glad','halsa','katMat','katGlad','stad','fort','miss'])S[k]=cl(S[k]);
+}
+function spend(m){S.min+=m;decay(m);check(m)}
+function check(m){
+ ch().ev.forEach(([t,f],i)=>{if(S.min>=t&&!S.ev[i]){S.ev[i]=1;f()}});
+ for(const k of S.kin){
+  if(k.room==='hall'&&S.min-k.since>=(S.upg.larm?90:35)){k.room='vard';notify(k.n+' has got in to see Granny!','Sitting in the living room, conning her out of money.');if(k.blank){k.dl=S.min+45;notify('Gloria has put the form in front of Granny!','Tear it up before Granny signs – you have 45 minutes.')}}
+  if(k.blank&&k.dl&&S.min>=k.dl){k.blank=false;S.formo=Math.max(0,S.formo-150000);S.fort=cl(S.fort-12);sfx('bad');notify('Granny signed Gloria’s form!','$15,000 vanished into Gloria’s “investment”.')}
+  if(k.room==='vard'&&Math.random()<.02*m)say(k.n,k.line);
+ }
+ if(!S.catLost){
+  if(catAngry()&&!S.calm){if(S.catRoom!==S.room){S.catRoom=S.room}if(!S.catNext)S.catNext=S.min+10;if(S.min>=S.catNext){S.catNext=S.min+30;S.ork--;sfx('hiss');say('Mittens','HISSSS! She scratches your shin. Feed her!')}}
+  else{S.catNext=0;if(S.min>=S.catMove){S.catRoom=rnd(Object.keys(ROOMS));S.catMove=S.min+60+Math.random()*60}}
+ }
+ if(S.dag>=2&&S.dag<7&&!S.wallet&&S.walletAt&&S.min>=S.walletAt){S.walletAt=0;S.wallet=rnd(['hall','sov','kok']);notify('Granny’s wallet is lying out in '+RLONG[S.wallet]+'.','It’s stuffed with bills. She probably forgot it… or did she?')}
+ if(S.miss>=75&&!S.called){S.called=1;S.fort=cl(S.fort-6);sfx('bad');notify('Granny calls Mom…','“I think your child is after my money.” Trust drops.')}
+ maybeCard(m);
+ if(S.dag>=4&&!S.olycka&&S.min>660&&Math.random()<.0006*m)accident();
+ if(S.glad>75&&S.halsa>50&&Math.random()<.003*m){const g=rnd([50,100,100,200,500]);S.kr+=g;sfx('coin');notify('Granny gave you '+fmt(g)+'!','“Buy yourself something nice. Don’t tell Roger.”')}
+ if(S.halsa<=0){S.halsa=40;S.fort=cl(S.fort-10);notify('Granny had to go to the clinic.','She’s back, but trusts you a little less.')}
+ if(S.calm&&S.ork<1)S.ork=1;
+ if(S.ork<=0){S.ork=3;S.room='sov';S.min+=90;S.fort=cl(S.fort-5);notify('You fainted!','You wake up in Granny’s bed an hour and a half later.')}
+ if(S.dag<8)ch().goals.forEach(([t,f],i)=>{if(!S.got[i]&&f(S)){S.got[i]=1;S.kr+=300;sfx('win');notify('Goal done: '+t,'You get $30 as a reward.')}});
+ if(S.min>=ch().end&&!S.end&&!busy)endDay();
+}
+function spawnKin(id,blank){if(S.kin.some(k=>k.id===id))return;const[n,col,line]=KIN[id];S.kin.push({id,n,col,line,room:'hall',since:S.min,blank:!!blank});sfx('bell');if(id==='lennart')return notify('DING DONG! A strange man is standing in the hallway.','He says his name is Leonard and he’s carrying an old letter.');notify('DING DONG! '+n+' is in the hallway.',S.upg.larm?'The door alarm keeps them in the hallway for a while.':'They’re after Granny’s money. Hurry over!')}
+function accident(){if(S.olycka)return;S.olycka=true;S.stad=cl(S.stad-15);notify('Oh dear! Granny has had an accident.','Get clean clothes from the wardrobe in the bedroom.')}
+setInterval(()=>{if(busy&&!$('modal').classList.contains('on')&&!$('sheet').classList.contains('on'))busy=false;if(busy||S.end||!S.intro||document.hidden)return;spend(2);render();save()},1000);
+
+/* ---------- smälljud ---------- */
+let NB=null;
+function actx(){if(!snd)return null;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac}catch(e){return null}}
+function noiseB(a){if(NB)return NB;const n=a.sampleRate*.6,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return NB=b}
+function thump(f0,f1,dur,vol){const a=actx();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02)}
+function crack(dur,freq,vol,type='bandpass',q=.8,f1){const a=actx();if(!a)return;const t=a.currentTime,s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=noiseB(a);f.type=type;f.frequency.setValueAtTime(freq,t);if(f1)f.frequency.exponentialRampToValueAtTime(f1,t+dur);f.Q.value=q;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f).connect(g).connect(a.destination);s.start(t);s.stop(t+dur+.02)}
+function groan(){const a=actx();if(!a)return;const t=a.currentTime,o=a.createOscillator(),f=a.createBiquadFilter(),g=a.createGain();o.type='sawtooth';o.frequency.setValueAtTime(190,t);o.frequency.exponentialRampToValueAtTime(95,t+.35);f.type='lowpass';f.frequency.value=700;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.09,t+.04);g.gain.exponentialRampToValueAtTime(.001,t+.38);o.connect(f).connect(g).connect(a.destination);o.start(t);o.stop(t+.4)}
+function bellRing(n=2){const a=actx();if(!a)return;for(let i=0;i<n;i++){const t=a.currentTime+i*.28;for(const[fq,v]of[[1180,.12],[2360,.05],[3540,.03]]){const o=a.createOscillator(),g=a.createGain();o.frequency.value=fq;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+1.1);o.connect(g).connect(a.destination);o.start(t);o.stop(t+1.15)}}}
+function cheer(len=1.3,vol=.07){const a=actx();if(!a)return;const t=a.currentTime,s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=noiseB(a);s.loop=true;f.type='bandpass';f.frequency.value=1100;f.Q.value=.5;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.25);g.gain.exponentialRampToValueAtTime(.001,t+len);s.connect(f).connect(g).connect(a.destination);s.start(t);s.stop(t+len+.05)}
+function punchSnd(kind){
+ if(kind==='jab'){thump(170,55,.13,.5);crack(.06,2600,.35)}
+ else if(kind==='krok'){thump(130,40,.2,.7);crack(.11,1700,.5);setTimeout(groan,60)}
+ else if(kind==='kick'){thump(100,32,.26,.8);crack(.14,1100,.55);setTimeout(groan,80)}
+ else if(kind==='super'){thump(80,24,.5,.9);crack(.3,800,.6,'lowpass');setTimeout(()=>{thump(60,22,.4,.6);groan()},120);cheer(1.8,.09)}
+ else if(kind==='block'){crack(.05,4200,.4,'highpass');thump(320,200,.06,.25)}
+ else if(kind==='hurt'){thump(90,30,.3,.8);crack(.16,600,.5,'lowpass')}
+ else if(kind==='whoosh'){crack(.18,700,.25,'bandpass',1.5,3200)}
+ else if(kind==='low'){thump(110,40,.2,.6);crack(.08,1500,.4)}
+}
+
+/* ---------- handlingar ---------- */
+function pick(k){S.carry=k;sfx('pick');say('You','You take '+ITEM[k]()+'.')}
+function feed(){S.carry=null;S.katMat=100;S.katGlad=cl(S.katGlad+10);S.c.fed++;sfx('pick');say('Mittens','Meeeow! She’s already forgotten she wanted to kill you.')}
+const stories=['When I was young we danced all night in the barn.','Your grandpa proposed in a rowing boat and dropped the ring in the lake!','Roger called again. He sounds like a vacuum cleaner salesman.','A bun used to cost ten cents.','Mittens is smarter than the whole city council.','You’re the only one who visits without wanting something.'];
+function H(id){
+ const c=S.carry,A=(l,f,st='',m=0)=>({l,f,st,m});
+ if(id==='mormor'){const a=[];
+  if(c==='mat')a.push(A('Give Granny '+(S.mealQ!=null?'the meatballs':ITEM.mat()),()=>{S.carry=null;S.mat=cl(S.mat+45);S.glad=cl(S.glad+5+(S.mealQ||0)*4);S.mealQ=null;S.miss=cl(S.miss-1);S.fort=cl(S.fort+1);S.c.meals++;say('Granny',rnd(['Mmm, almost as good as my own.','You’re an angel, sweetheart.','Roger must never find out about this.']))},'gold',5));
+  if(c==='jul')a.push(A('Serve Christmas dinner',()=>{S.carry=null;S.mat=cl(S.mat+60);S.glad=cl(S.glad+25);S.fort=cl(S.fort+3);S.c.jul=1;sfx('win');say('Granny','Herring, ham and potato casserole! Just like when Grandpa was alive.')},'gold',20));
+  if(c==='klapp')a.push(A('Give the present',()=>{S.carry=null;S.glad=cl(S.glad+20);S.fort=cl(S.fort+5);S.c.gift=1;sfx('win');say('Granny','A new crocheted potholder! Oh, you’re too sweet.')},'gold',5));
+  if(c==='medicin')a.push(A('Give the medicine',()=>{if(S.min<720&&!S.med1)S.med1=true;else if(S.min>=1020&&!S.med2)S.med2=true;else{say('Granny',S.med1&&S.min<1020?'I take the evening dose after five, dear.':'Not now, sweetheart.');return}S.carry=null;S.halsa=cl(S.halsa+30);S.fort=cl(S.fort+1);say('Granny','Ugh, so bitter. But thanks.')},'gold',5));
+  if(c==='klader'&&S.olycka)a.push(A('Help Granny change',()=>{S.carry=null;S.olycka=false;S.c.olycka++;S.glad=cl(S.glad+12);S.fort=cl(S.fort+3);say('Granny','Thank you, sweetheart. We won’t speak of this again.')},'gold',20));
+  if(S.jewels.length){const j=S.jewels[0];a.push(A('Give back '+j[0],()=>{S.jewels.shift();S.miss=cl(S.miss-15);S.fort=cl(S.fort+6);S.glad=cl(S.glad+8);if(Math.random()<.35){const r=Math.round(j[1]/4);S.kr+=r;sfx('coin');say('Granny','There’s '+j[0]+'! Here, take '+fmt(r)+' for your trouble.')}else say('Granny','There’s '+j[0]+'! You’re an honest soul.')},'',5))}
+  a.push(A('Play cards',()=>cards(),'',0));
+  a.push(A('Dance the foxtrot',()=>dans(),'',0));
+  if(c==='semla')a.push(A('Give Granny the cream buns',()=>{S.carry=null;S.mat=cl(S.mat+20);S.glad=cl(S.glad+12);doWish('semla');say('Granny','Cream buns! With extra almond paste! You’re an angel.')},'gold',5));
+  if(c==='blommor')a.push(A('Give Granny the flowers',()=>{S.carry=null;S.glad=cl(S.glad+15);S.miss=cl(S.miss-3);doWish('blommor');say('Granny','Tulips! Grandpa always bought tulips.')},'gold',5));
+  if(c==='ros')a.push(A('Give Granny the rose',()=>{S.carry=null;S.glad=cl(S.glad+15);S.fort=cl(S.fort+3);S.miss=cl(S.miss-4);sfx('win');say('Granny','From my own rose bush! It hasn’t bloomed since Grandpa died. Thank you, sweetheart.')},'gold',5));
+  if(c==='planbok')a.push(A('Give back the wallet',()=>{S.carry=null;S.wallet=null;S.miss=cl(S.miss-12);S.fort=cl(S.fort+3);sfx('win');say('Granny','There it is! Everything there? …Yes. Everything. Good.')},'gold',5));
+  a.push(A('Talk',()=>talk(),'',0));
+  a.push(A('Hug',()=>{S.glad=cl(S.glad+5);S.miss=cl(S.miss-1);S.fort=cl(S.fort+.5);say('Granny','Oh, you hug just like your grandpa.')},'alt',5));
+  if(S.stole===1){S.stole=2;setTimeout(()=>say('Granny','There’s $50 missing from my purse. I always count it, you know.'),300)}
+  return['Granny',S.olycka?'Something smells… something’s happened.':`${susText()}. Fed ${Math.round(S.mat)} %, glad ${Math.round(S.glad)} %.`,a]}
+ if(id.startsWith('p_'))return plantActs(id.slice(2));
+ if(id==='cat'){if(catAngry())return['Mittens','She hisses with her claws out.',c==='kattmat'?[A('Give Mittens the food',feed,'gold')]:[A('Get cat food from the fridge in the kitchen',()=>{},'alt')]];
+  return['Mittens','Granny’s cat. Moody but cute.',[...(c==='kattmat'?[A('Give Mittens the food',feed,'gold')]:[]),A('Pet Mittens',()=>{S.katGlad=cl(S.katGlad+20);S.glad=cl(S.glad+2);say('Mittens','Purrrrr…')},'',5)]]}
+ if(id.startsWith('kin')){const k=S.kin[+id.slice(3)];if(!k)return null;const a=[];
+  if(k.blank&&k.room==='vard')a.push(A('Tear up the form!',()=>{k.blank=false;S.c.blank=1;S.fort=cl(S.fort+5);S.glad=cl(S.glad+5);sfx('hit');say('Aunt Gloria','NO! The notary was supposed to stamp that!')},'hit full',5));
+  a.push(A('Box!',()=>boxa(k),'hit',0));
+  a.push(A('Throw slippers at the dinner table',()=>toffel({kin:k}),'gold',0));
+  a.push(A(c==='kvast'?'Chase out with the broom':'Chase out',()=>chase(k),'',0));
+  if(k.id==='lennart')a.unshift(A('Invite Leonard to see Granny',()=>{S.kin=S.kin.filter(x=>x!==k);S.c.lennart=1;S.metL=1;S.glad=cl(S.glad+20);S.miss=cl(S.miss-5);S.fort=cl(S.fort+4);sfx('win');notify('Granny and Leonard hug.','“My boy! After all these years!”');queueFilm('lennart')},'gold full',30));
+  if(k.id==='dolores'&&!k.asked)a.push(A('Ask a test question',()=>{k.asked=1;if(Math.random()<.45){S.kin=S.kin.filter(x=>x!==k);S.fakeOut=1;S.c.fake=1;S.fort=cl(S.fort+4);sfx('win');notify('Dolores exposed!','“What’s Granny’s cat called?” – “Uh… Fluffy?” She runs out.');queueFilm('dolores')}else say('Cousin Dolores','Mittens, of course! (She read Granny’s Facebook. Call the lawyer.)')},'gold',5));
+  a.push(A('Say hi',()=>say(k.n,k.line),'alt',5));
+  return[k.n,(k.room==='hall'?'Standing in the hallway, looking for Granny.':'Sitting with Granny, flattering her.')+(c==='kvast'?' You have the broom – it’s faster!':' Tip: the broom in the hallway closet makes it easier.'),a]}
+ const O={
+  balk:['Granny’s slippers','A pair of pink slippers with pompoms. Perfect for practicing throws at the dinner table.',[A('Practice slipper throwing',()=>toffel({practice:true}),'gold',0)]],
+  hylla:['The bookshelf','Granny’s crime novels and photo album.',[A('Look at the photo album with Granny (mini-game)',()=>memory(),'gold',0)]],
+  soffa:['The sofa','Old but comfy.',[A('Play Bingo Night with Granny',()=>bingo(),'gold',0),A('Watch TV with Granny',()=>{S.glad=cl(S.glad+12);say('Granny','Bingo Night! This time we’re going to win.')},'',30)]],
+  spis:['The stove','Time for '+meal()+'.',[A('Cook Granny’s meatballs (mini-game)',()=>kottbullar(),'gold',0),A('Cook '+meal()+' snabbt',()=>pick('mat'),'alt',15),...(S.wish==='semla'&&!S.wishDone?[A('Bake cream buns',()=>pick('semla'),'gold',40)]:[]),...(S.dag===4?[A('Make Christmas dinner',()=>pick('jul'),'gold',60)]:[])]],
+  kyl:['Fridge','Milk, herring and cat food.',[A('Take cat food',()=>pick('kattmat'),'',2),A('Eat a sandwich',()=>{S.ork=Math.min(5,S.ork+1);say('You','Yum. A bit more energy.')},'alt',10)]],
+  kak:['The cookie jar','Are there really only cookies in it?',[]],
+  skal:['Mittens’ bowl',S.katMat>40?'There’s food left.':'Tom!',c==='kattmat'?[A('Fill the bowl',feed,'gold',2)]:[A('The cat food is in the fridge',()=>{},'alt')]],
+  med:['Medicine cabinet',medDue()?'It’s time for medicine!':'Morning dose before 12, evening dose after 5 pm.',[A('Take the medicine',()=>pick('medicin'),'',2)]],
+  mopp:['Bucket and mop','Cleaned: '+Math.round(S.stad)+' %.',[A('Deep-clean the apartment',()=>{S.stad=cl(S.stad+45);S.c.clean++;say('You','Sparkling clean!')},'',40)]],
+  sang:['The bed','Soft as a cloud.',[A('Rest a while',()=>{S.ork=Math.min(5,S.ork+2);say('You','A nap feels nice.')},'alt',45)]],
+  natt:['The nightstand','A lamp and a drawer.',[]],
+  gard:['The wardrobe','Cardigans in every color.',[A('Take clean clothes',()=>pick('klader'),'',2)]],
+  dorr:['Front door','A peephole and three locks.',[A('Go for a walk with Granny',()=>{S.halsa=cl(S.halsa+10);S.glad=cl(S.glad+12);doWish('promenad');say('Granny','Fresh air! And look, Gertrude’s at the window. Wave!')},'gold',60),A('Look through the peephole',()=>{const n=ch().ev.find(([t],i)=>!S.ev[i]);say('You',n?'Nobody there yet… but someone’s coming at '+hhmm(n[0])+'.':'The stairwell is empty.')},'alt',2)]],
+  tel:['The phone','An old red rotary phone.',[...(S.dag>=3?[A('Call lawyer Vivian Hart',()=>lawyer(),'gold',0)]:[]),A('Call Bingo Night',()=>{say('You','Busy. As always.')},'alt',5)]],
+  hatt:['The hat rack','Grandpa’s old coat still hangs here.',[]],
+  wallet:['Granny’s wallet','Stuffed with hundred-dollar bills.',[A('Take the wallet to Granny',()=>{S.wallet='carried';pick('planbok')},'gold',2),A('Swipe a fifty',()=>{S.kr+=500;S.wallet=null;S.stole=1;S.miss=cl(S.miss+25);sfx('coin');say('You','Nobody will notice anything… right?')},'hit',2)]],
+  skap:['Cleaning closet','Vacuum cleaner, bucket and a sturdy broom.',[A('Take the broom',()=>pick('kvast'),'',2)]]
+ }[id];
+ const SR={hylla:'Search behind the books',soffa:'Search the sofa cushions',kak:'Search the cookie jar',med:'Search behind the jars',sang:'Search under the mattress',natt:'Search the drawer',gard:'Search the clothes',hatt:'Search the coat pockets'}[id];
+ if(SR)O[2].push(S.searched[id]?A('Already searched today',()=>{},'alt'):A(SR,()=>lottery(id),'gold',0));
+ return O;
+}
+
+/* ---------- meny ---------- */
+let curSheet=null;
+function openSheet(id){
+ const h=H(id);if(!h)return;curSheet=id;busy=true;
+ $('shT').textContent=rn(h[0]);$('shP').textContent=rn(h[1]);
+ $('shB').innerHTML=h[2].map((a,i)=>`<button data-i="${i}" class="${a.st}"></button>`).join('')+'<button class="alt full" data-x="1">Close</button>';
+ [...$('shB').querySelectorAll('button[data-i]')].forEach((b,i)=>{b.textContent=rn(h[2][i].l)+(h[2][i].m>=15?` · ${h[2][i].m} min`:'');b.onclick=()=>{const a=h[2][i];closeSheet();a.f();if(a.m)spend(a.m);render();save()}});
+ $('shB').querySelector('[data-x]').onclick=closeSheet;
+ $('sheet').classList.add('on');try{$('sheet').scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}
+}
+function closeSheet(){$('sheet').classList.remove('on');$('shade').classList.remove('on');curSheet=null;busy=$('modal').classList.contains('on')}
+$('shade').onclick=closeSheet;
+function modal(html){html=rn(html);$('box').classList.toggle('wide',/id="(tc|ringsvg|asv)"/.test(html));$('box').innerHTML=html;$('modal').classList.add('on');busy=true;closeSheetSilent();$('box').scrollTop=0}
+function closeSheetSilent(){$('sheet').classList.remove('on');$('shade').classList.remove('on')}
+function closeModal(){$('modal').classList.remove('on');busy=false;if(qf){const[f,o]=qf;qf=null;return film(f,o)}if(cq){const c=cq;cq=null;return showCard(c)}if(S.intro&&!S.end&&S.min>=ch().end)endDay();render();save()}
+
+/* ---------- minispel ---------- */
+const SU=['♥','♦','♠','♣'],pcard=(v,s)=>`<div class="pc" style="color:${s<2?'#c8372d':'#2d1b28'}"><span style="position:absolute;top:6px;left:9px;font-size:15px;line-height:1.1">${CN[v].length>2?CN[v][0]:CN[v]}<br>${SU[s]}</span><span>${SU[s]}</span><span style="position:absolute;bottom:6px;right:9px;font-size:15px;transform:rotate(180deg);line-height:1.1">${CN[v].length>2?CN[v][0]:CN[v]}<br>${SU[s]}</span></div>`;
+const CN=['','Ace','2','3','4','5','6','7','8','9','10','Jack','Queen','King'];
+function cards(){
+ let cur=1+Math.floor(Math.random()*13),round=0,wins=0;
+ const draw=(msg)=>{modal(`<h2>Higher or lower?</h2><p>Guess if the next card is higher or lower. Round ${round+1} of 3.</p>${pcard(cur,Math.floor(Math.random()*4))}<div class="pc back">?</div><p><b>${msg||'Granny shuffles like a pro.'}</b></p><div class="row"><button id="hi">Higher</button><button id="lo">Lower</button></div>`);$('hi').onclick=()=>g(1);$('lo').onclick=()=>g(-1)};
+ const g=d=>{let n;do{n=1+Math.floor(Math.random()*13)}while(n===cur);const ok=(n>cur)===(d>0);if(ok)wins++;sfx(ok?'coin':'bad');round++;const prev=cur;cur=n;
+  if(round<3)draw(`${CN[prev]} → ${CN[n]}. ${ok?'Right!':'Wrong!'} ${ok?'Granny grumbles.':'Granny chuckles.'}`);
+  else{S.glad=cl(S.glad+8+(3-wins)*5);S.fort=cl(S.fort+1);S.miss=cl(S.miss-3);S.c.cards++;spend(30);modal(`<h2>${wins} of 3 correct</h2><p>${CN[prev]} → ${CN[n]}.</p><p>${wins===3?'Granny: “Are you cheating? Your grandpa could never have done that.”':wins===0?'Granny: “Hehe! Granny’s still the best!” She’s in a brilliant mood.':'Granny: “Again tomorrow, okay?”'}</p><div class="row"><button id="ok">Back</button></div>`);$('ok').onclick=closeModal}};
+ draw();
+}
+const JEWELS=[['a gold ring',4500],['a pearl necklace',8000],['a silver brooch',2500],['Grandpa’s pocket watch',12000],['diamond earrings',20000],['a gold link',6000]];
+const JUNK=['Dentures. Gross!','Old buttons','Receipt from 1987','Hairpins','Love letter from Grandpa, 1943','A moldy cheese?!'];
+const CLUES=['Letter in English from Boston, 1962','Photo of a giant mansion with a fountain','Gold ring engraved with a V','Newspaper clipping: “HEIRESS VANISHES”'];
+function lottery(id){
+ S.searched[id]=1;
+ const awake=S.min<1200,risk=S.room==='vard'&&awake?1:awake&&Math.random()<.3+S.miss/250?1:0,hid=S.miss>=50;
+ const roll=()=>{const r=Math.random()+(hid?.25:0);if(r<.45){const g=rnd([50,100,200,300,500]);return{t:fmt(g),f:()=>{S.kr+=g;sfx('coin')}}}if(r<.68){const j=rnd(JEWELS);return{t:j[0][0].toUpperCase()+j[0].slice(1),f:()=>{S.jewels.push(j);sfx('coin')}}}if(S.dag<7&&Math.random()<.45){const t=rnd(CLUES);return{t,clue:1,f:()=>{S.clues=(S.clues||0)+1;sfx('bell');setTimeout(()=>notify('A clue! ('+S.clues+' found)','Granny seems to have a secret from the past…'),400)}}}const t=rnd(JUNK);return{t,f:()=>{if(t.startsWith('Love letter'))S.fort=cl(S.fort+1)}}};
+ const cs=[roll(),roll(),roll()];if(risk)cs[Math.floor(Math.random()*3)]={t:'Granny is watching!',bad:1,f:()=>{S.fort=cl(S.fort-12);S.glad=cl(S.glad-10);S.miss=cl(S.miss+25);sfx('bad')}};
+ modal(`<h2>Search secretly</h2><p>Pick one of three places to peek. ${risk?'<b>Careful – Granny can see you from here!</b>':awake?(hid?'Granny has hidden most of it – she suspects you. ':'')+'Granny seems busy… you think.':'Granny is asleep. Coast is clear!'}</p><div class="lot" id="lot">${cs.map((c,i)=>`<button data-i="${i}">?</button>`).join('')}</div><p id="lres"></p><div class="row"><button id="ok" style="display:none">Back</button></div>`);
+ $('lot').querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,c=cs[i];c.f();if(!c.bad)S.miss=cl(S.miss+6);S.c.loot+=c.bad?0:1;spend(15);
+  $('lot').querySelectorAll('button').forEach((x,j)=>{x.disabled=j!==i;x.textContent=cs[j].t;x.className=cs[j].bad?'bad':'open'});
+  $('lres').textContent=c.bad?'Granny: “What are you doing in my things?!” She trusts you less now.':c.t.startsWith('$')?'Ka-ching! The money lands in your pocket.':c.clue?'A clue! Who was Granny really…?':JEWELS.some(j=>j[0].toLowerCase()===c.t.toLowerCase())?'A piece of jewelry! Keep it, or give it back to Granny to earn more trust.':'Just junk this time.';
+  $('ok').style.display='';$('ok').onclick=closeModal});
+}
+function chase(k){
+ const need=Math.max(2,(S.carry==='kvast'?3:5)-(k.room==='hall'?1:0));let hits=0,left=7,iv,tv;
+ modal(`<h2>Chase out ${sN(k.n)}!</h2><p>Tap ${sN(k.n)} ${need} times before time runs out.${S.carry==='kvast'?' The broom helps!':''}</p><div class="timer"><i id="tm" style="width:100%"></i></div><div class="arena" id="ar"><button id="tg"></button></div><p id="cnt">0 of ${need}</p>`);
+ const tg=$('tg');tg.textContent=sN(k.n);tg.style.background=k.col;
+ const mv=()=>{const a=$('ar');tg.style.left=Math.random()*(a.clientWidth-100)+'px';tg.style.top=Math.random()*(a.clientHeight-60)+'px'};mv();
+ iv=setInterval(mv,850);
+ tv=setInterval(()=>{left-=.1;$('tm').style.width=left/7*100+'%';if(left<=0)end(false)},100);
+ tg.onclick=()=>{hits++;sfx('hit');$('cnt').textContent=hits+' of '+need+' – '+rnd(['OW!','Stop it!','Not the broom!','Okay, okay!']);mv();if(hits>=need)end(true)};
+ function end(ok){clearInterval(iv);clearInterval(tv);spend(10);
+  if(ok){S.kin=S.kin.filter(x=>x!==k);S.c.kin++;if(k.id==='chip')S.chipOut=1;S.fort=cl(S.fort+3);S.miss=cl(S.miss-3);sfx('win');modal(`<h2>${k.n} fled!</h2><p>${k.n}: ”${rnd(['I’m telling my lawyer about this!','I’ll be back!','Mom, your grandchild is crazy!'])}”</p>${k.blank?'<p>Gloria took the form with her. That counts!</p>':''}<p>Granny: “Cheapskate! Well done, sweetheart.”</p><div class="row"><button id="ok">Back</button></div>`);if(k.blank){S.c.blank=1}}
+  else{S.ork--;sfx('bad');modal(`<h2>${sN(k.n)} slipped away!</h2><p>${k.n} shoves you and you lose a heart. Try again – and maybe grab the broom from the closet.</p><div class="row"><button id="ok">Back</button></div>`)}
+  $('ok').onclick=closeModal}
+}
+
+const STY={chip:{w:950,gap:[1100,1800],heavy:.35,kick:.1,fake:.1,guard:.15,dirty:.15,hp:34,d:'Swings his golf club and throws dollar bills in your face.'},lennart:{w:1300,gap:[1800,2600],heavy:.1,kick:0,fake:0,guard:.2,dirty:0,hp:20,d:'A kind old man. Why are you fighting him?!'},dolores:{w:900,gap:[1000,1700],heavy:.3,kick:.3,fake:.25,guard:.1,dirty:.15,hp:28,d:'A fraud? Kicks with high heels and cheats.'},roger:{w:700,gap:[900,1600],heavy:.15,kick:.15,fake:.1,guard:0,dirty:0,hp:25,d:'Fast and twitchy – hits often.'},gunilla:{w:1150,gap:[1300,2100],heavy:.4,kick:.25,fake:.3,guard:0,dirty:0,hp:30,d:'Swings her handbag, kicks with her stiletto heel and fakes punches.'},sten:{w:1000,gap:[1300,2000],heavy:.3,kick:.2,fake:0,guard:.35,dirty:0,hp:45,d:'Big as a wardrobe and blocks a lot. Kick through his guard!'},bengt:{w:850,gap:[1000,1800],heavy:.25,kick:.2,fake:.15,guard:.1,dirty:.22,hp:30,d:'Cheats – spits and throws crypto brochures.'}};
+function boxa(k){
+ const sy=STY[k.id],nm=sN(k.n),max=sy.hp+S.dag*4,gl=S.upg.handskar?1:0,pr=!!k.practice;
+ let teeth=0,bruise=0,lowT=0,eh=max,yh=pr?5:Math.max(1,S.ork),pw=0,combo=0,sn=0,round=1,rt=30,next=Date.now()+2200,wind=null,guard=0,defT=0,counter=0,stun=0,blind=0,eblind=0,cd=0,warn=0,done=false,pauseTill=0,last=Date.now(),faceKey='';
+ const glove=(x,dir,id)=>`<g id="${id}" style="transition:transform .05s">${Ci(x+dir*22,92,9,'#c8372d')}${Ci(x+dir*16,108,9,'#c8372d')}</g>`;
+ const leg=(x,dir,id)=>`<g id="${id}" style="transition:transform .06s,opacity .05s;opacity:0">${R(x-5,118,10,22,'#3b3b44',4)}${E(x+dir*8,140,11,6,'#2d1b28')}</g>`;
+ modal(`<style>.bxh{display:flex;justify-content:space-between;font-weight:800;font-size:15px;margin-bottom:4px}.bxb{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;font-weight:800;text-align:start}.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}.pad button{min-height:62px;font-size:17px;touch-action:manipulation;user-select:none;-webkit-user-select:none}.pad button:active{transform:scale(.94);filter:brightness(1.15)}.pad .def{grid-column:1/-1;min-height:70px;font-size:20px;background:#4f86b8;color:#fff}.pad .def.now{background:#c8372d;animation:pl .35s ease-in-out infinite alternate}.pad .sup{grid-column:1/-1;min-height:50px}@keyframes pl{to{transform:scale(1.03)}}.warnb{position:absolute;left:0;right:0;top:0;padding:6px;background:#c8372d;color:#fff;font-weight:800;font-size:17px;opacity:0;transition:opacity .1s}.warnb.on{opacity:1}</style>
+ <div class="bxh"><span>Round <span id="rd">1</span> · <span id="tm">0:30</span></span><span id="wn" style="color:#c8372d"></span></div>
+ <div class="bxb"><div>You<div class="track"><div class="fill" id="yb" style="background:#4f86b8"></div></div></div><div>${nm}<div class="track"><div class="fill" id="eb" style="background:#c8372d"></div></div></div></div>
+ <div style="position:relative;margin-top:8px;border-radius:14px;overflow:hidden"><div class="warnb" id="warnb"></div>
+ <svg id="ringsvg" viewBox="0 0 300 160" style="width:100%;display:block;background:#2d1b28;transition:transform .08s"><defs><radialGradient id="spot" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="#f6e3c8"/><stop offset="1" stop-color="#6b2d5c"/></radialGradient></defs>${R(0,0,300,160,'url(#spot)')}
+ <g id="cam" style="transition:transform .06s">${[...Array(16)].map((_,i)=>Ci(10+i*19,40+(i%2)*4,9,'#4a2340')+Ci(10+i*19,30+(i%2)*4,6,'#5a2a4e')).join('')}<g transform="translate(26 40) scale(.75)">${person(0,0,1,'#3f6fa0','#d8d6d6',{bun:1,glass:1})}</g><g transform="translate(46 50) scale(.5)">${catSVG(0,0,1,false)}</g>${R(0,58,300,3,'#fff9')}${R(0,76,300,3,'#fff9')}${R(0,94,300,3,'#fff9')}
+ <g id="en" style="transition:transform .08s;transform-box:fill-box;transform-origin:center bottom">${person(150,118,3.4,k.col,'#4a3428',{mood:.8})}<g id="face" transform="translate(150 118) scale(3.4)"></g>
+ <g id="eg" style="transition:transform .09s;transform-box:fill-box;transform-origin:center">${Ci(120,124,15,'#c8372d')}${E(115,118,5,4,'#e0544a')}${R(109,136,22,6,'#fff',3)}</g>${Ci(180,124,15,'#c8372d')}${E(175,118,5,4,'#e0544a')}${R(169,136,22,6,'#fff',3)}
+ <g id="el" style="transition:transform .1s,opacity .05s;opacity:0;transform-box:fill-box;transform-origin:center">${E(150,150,20,11,'#2d1b28')}${R(140,128,20,22,'#3b3b44',6)}</g></g></g>
+ <g id="yg"><g id="gl" style="transition:transform .06s;transform-box:fill-box;transform-origin:center">${E(58,152,30,26,'#c8372d')}${E(50,144,12,9,'#e0544a')}${R(34,170,48,14,'#fff',6)}</g><g id="gr" style="transition:transform .06s;transform-box:fill-box;transform-origin:center">${E(242,152,30,26,'#c8372d')}${E(250,144,12,9,'#e0544a')}${R(218,170,48,14,'#fff',6)}</g></g>
+ <g id="yl" style="transition:transform .08s,opacity .05s;opacity:0;transform-box:fill-box;transform-origin:center">${R(138,150,24,40,'#3b3b44',8)}${E(150,150,18,10,'#2d1b28')}</g>
+ <circle id="spit" cx="150" cy="150" r="5" fill="#bfe3f2" stroke="#7fb0d8" style="opacity:0;transition:transform .12s linear,opacity .05s;transform-box:fill-box;transform-origin:center"/><circle id="espit" cx="150" cy="80" r="5" fill="#bfe3f2cc" stroke="#7fb0d8" style="opacity:0;transition:transform .15s ease-out,opacity .05s;transform-box:fill-box;transform-origin:center"/>
+ <text id="pow" x="150" y="146" text-anchor="middle" font-size="22" font-weight="800" fill="#c8372d" stroke="#fff" stroke-width="4" paint-order="stroke" font-family="Baloo 2,sans-serif"></text></svg></div>
+ <p id="bx" style="min-height:44px;font-weight:800;margin:6px 0;font-size:15px">Ding ding! Punch, kick and spit. When it flashes red – tap DEFEND!</p>
+ <div class="pad"><button id="hit">Punch</button><button id="kick" class="hit">Kick</button><button id="spt" class="alt">Spit</button>
+ <button id="def" class="def">DEFEND</button><button id="low" class="alt" style="min-height:50px;font-size:15px">Below the belt</button><button id="sup" class="gold sup" style="grid-column:span 2">Superpunch</button></div>`);
+ const $$=id=>document.getElementById(id);
+ const msg=t=>{if($$('bx'))$$('bx').textContent=t},pop=t=>{const e=$$('pow');if(!e)return;e.textContent=t;clearTimeout(pop.t);pop.t=setTimeout(()=>{if($$('pow'))$$('pow').textContent=''},650)};
+ const anim=(id,tr,ms=140)=>{const e=$$(id);if(!e)return;e.style.transform=tr;setTimeout(()=>{if($$(id))$$(id).style.transform=''},ms)};
+ const shake=(p=5)=>{anim('ringsvg',`translate(${p}px,${-p*.7}px)`,70);setTimeout(()=>anim('ringsvg',`translate(${-p}px,${p*.5}px)`,70),75);setTimeout(()=>anim('ringsvg',`translate(${p*.5}px,${p*.3}px)`,70),150)};
+ const burst=(x,y,txt,sc=1,col='#e2a83a')=>{const sv=$$('ringsvg');if(!sv)return;const g=document.createElementNS('http://www.w3.org/2000/svg','g');const pts=[...Array(16)].map((_,i)=>{const r=(i%2?14:30)*sc,a=i*Math.PI/8+.2;return(x+Math.cos(a)*r).toFixed(1)+','+(y+Math.sin(a)*r).toFixed(1)}).join(' ');g.innerHTML=`<g class="pp" style="transform-box:fill-box;transform-origin:center"><polygon points="${pts}" fill="${col}" stroke="#2d1b28" stroke-width="2.5"/><text x="${x}" y="${y+5*sc}" text-anchor="middle" font-size="${13*sc}" font-weight="800" fill="#c8372d" stroke="#fff" stroke-width="2.5" paint-order="stroke" font-family="Baloo 2,sans-serif">${txt}</text></g>`;sv.append(g);setTimeout(()=>g.remove(),380)};
+ const flashR=c=>{const sv=$$('ringsvg');if(!sv)return;const r=document.createElementNS('http://www.w3.org/2000/svg','rect');r.setAttribute('width','300');r.setAttribute('height','160');r.setAttribute('fill',c);r.setAttribute('opacity','.45');sv.append(r);setTimeout(()=>r.remove(),110)};
+ const show=(id,tr,ms)=>{const e=$$(id);if(!e)return;e.style.opacity=1;e.style.transform=tr;setTimeout(()=>{if($$(id)){$$(id).style.opacity=0;$$(id).style.transform=''}},ms)};
+ const upd=()=>{if(!$$('yb'))return;const t=Date.now();$$('yb').style.width=yh/5*100+'%';$$('eb').style.width=Math.max(0,eh)/max*100+'%';
+  const r=eh/max,fk=(r<.66||bruise?'a':'')+(r<.33||bruise>2?'b':'')+(stun>t?'s':'')+(guard>t?'g':'')+(eblind>t?'e':'')+(lowT>t?'L':'')+(teeth?'t':'');
+  if(fk!==faceKey){faceKey=fk;$$('face').innerHTML=(fk.includes('a')?Ci(-4,-10,3.6,'#3b2a4a')+Ci(-4,-10,2.2,'#6d4a8a'):'')+(teeth?R(-3,-5.4,6,1.4,'#fff')+R(-.8,-5.4,1.6,1.4,'#2d1b28'):'')+(lowT>t?Ci(-4,-10,3.2,'#fff')+Ci(4,-10,3.2,'#fff')+Ci(-2.6,-9.6,1.1,'#2d1b28')+Ci(2.6,-9.6,1.1,'#2d1b28')+E(0,-4,1.2,1.6,'#7a3b3b')+`<path d="M-8 -7 q-1 4 0 6 M8 -7 q1 4 0 6" stroke="#8cc8e6" stroke-width="1.4" fill="none"/>`:'')+(fk.includes('b')?R(1,-14,8,3,'#fff',1)+R(3.5,-16.5,3,8,'#fff',1)+Ci(0,-7,2,'#d9534f'):'')+(eblind>t?E(0,-10,9,4,'#bfe3f2cc'):'')+(stun>t?`<g>${[0,1,2].map(i=>`<circle r="2" fill="#e2a83a"><animateMotion dur="1s" repeatCount="indefinite" begin="${-i/3}s" path="M-12 -24 a12 4 0 1 0 24 0 a12 4 0 1 0 -24 0"/></circle>`).join('')}</g>`:'')+(guard>t?R(-14,-22,28,22,'#c8372d88',8):'')}
+  $$('sup').disabled=pw<100;$$('sup').textContent=pw>=100?'SUPERPUNCH – TAP!':'Superpunch charging… '+Math.floor(pw)+' %';
+  $$('hit').disabled=$$('kick').disabled=$$('spt').disabled=$$('low').disabled=blind>t;
+  $$('wn').textContent=warn?'Warnings '+warn+'/3':'';
+  const wb=$$('warnb'),d=$$('def');if(wind){wb.textContent={rak:nm+' punches!',sving:nm+' SWINGS!',spark:nm+' KICKS!'}[wind.type]+' DEFEND!';wb.classList.add('on');d.classList.add('now');d.textContent='DEFEND NOW!'}else{wb.classList.remove('on');d.classList.remove('now');d.textContent='DEFEND'}
+  if(lowT&&lowT<t&&faceKey.includes('L'))faceKey='';$$('tm').textContent='0:'+String(Math.max(0,Math.ceil(rt))).padStart(2,'0')};
+ const tooth=(cls)=>`<path class="${cls}" d="M147 104 h6 l-1 5 l-1.4 3 l-1.1 -2.4 l-1.1 2.4 l-1.4 -3z" fill="#fff" stroke="#cfc6b8" stroke-width=".6"/>`;
+ const k2col=k.col;
+ const closeup=(ko)=>{const sv=$$('ringsvg');if(!sv)return;const n=1+Math.floor(Math.random()*3);teeth+=n;bruise++;faceKey='';const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=['tth1','tth2','tth3'].slice(0,n).map(c=>`<path class="${c}" d="M147 96 h6 l-1 5 l-1.4 3 l-1.1 -2.4 l-1.1 2.4 l-1.4 -3z" fill="#fff" stroke="#cfc6b8" stroke-width=".6"/>`).join('')+`<text x="150" y="30" text-anchor="middle" font-size="20" font-weight="800" fill="${ko?'#c8372d':'#e2a83a'}" stroke="#2d1b28" stroke-width="4" paint-order="stroke" font-family="Baloo 2,sans-serif" class="pp">${ko?'K.O.!':'BLACK EYE! '+n+' '+(n>1?'teeth':'tooth')+' out!'}</text>`;sv.append(g);setTimeout(()=>g.remove(),1100)};
+ const lowCU=()=>{lowT=Date.now()+1300;faceKey='';const sv=$$('ringsvg');if(!sv)return;const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=`<text x="150" y="30" text-anchor="middle" font-size="20" font-weight="800" fill="#e2a83a" stroke="#2d1b28" stroke-width="4" paint-order="stroke" font-family="Baloo 2,sans-serif" class="pp">OWWW!! Squeak!</text>`;sv.append(g);setTimeout(()=>g.remove(),1200)};
+ let q=null;const ready=()=>{const t=Date.now();return!(done||t<cd||t<pauseTill||blind>t)};
+ const hit=(base,chance,cool,name)=>{if(!ready()){const t=Date.now();if(!done&&t<cd&&cd-t<250)q=()=>hit(base,chance,cool,name);return}q=null;const t=Date.now();cd=t+cool;
+  if(name==='kick')show('yl','translateY(-62px) scale(.75)',240);else{const L=sn%2;anim(L?'gl':'gr',L?'translate(70px,-62px) scale(.55)':'translate(-70px,-62px) scale(.55)',120)}
+  if(guard>t&&name!=='super'&&name!=='kick'){msg(nm+' blocks! Kick through the guard.');punchSnd('block');burst(150,80,'PARERAT',.8,'#bfe3f2');combo=0;return}
+  if(name==='kick'&&guard>t){guard=0}
+  let p=chance,d=base+gl;const bonus=counter>t?3:(stun>t||eblind>t)?2:1;if(bonus>1)p=1;
+  if(Math.random()<p){d*=bonus;eh-=d;combo++;if((d>=3||(d>=2&&Math.random()<.5))&&eh>0)closeup(false);pw=Math.min(100,pw+(name==='super'?0:2+Math.min(combo,6)*.5));punchSnd(name==='super'?'super':name==='kick'?'kick':name==='krok'||d>=2?'krok':'jab');flashR('#fff');shake(name==='super'?10:d>=3?8:d>=2?6:3);burst(150+(Math.random()-.5)*40,78+(Math.random()-.5)*24,name==='super'?'KABOOM!':name==='kick'?'SMACK!':d>=2?'BANG!':rnd(['POW!','BAM!','POOF!']),name==='super'?1.6:d>=2?1.25:1,name==='super'?'#ffd34d':'#e2a83a');if(combo>=4&&combo%2===0)cheer(.9,.05);
+   anim('en',name==='kick'?'translateY(8px) rotate(-7deg)':(sn%2?'translateX(14px) rotate(6deg)':'translateX(-14px) rotate(-6deg)'));
+   pop(name==='super'?'GRANNY’S SPECIAL!':bonus===3?'COUNTER! -'+d:name==='kick'?'KICK! -'+d:combo>=3?combo+'-COMBO!':d>1?'BANG! -'+d:'POOF!');
+   if(name==='super'){stun=t+2000;pw=0;wind=null;shake();msg(nm+' spins like a Christmas tree stand!')}
+   else if(name==='kick'&&Math.random()<.3){stun=t+1500;wind=null;next=t+1800;msg(nm+' falls on their butt!')}
+   else msg(rnd(['Right on the jaw!','Bam, on the nose!','Pow, in the gut!',nm+' wobbles!','Nice!',nm+' sees stars!']));
+   if(eh<=0)ko()}else{combo=0;msg(nm+(name==='kick'?' jumps over the kick!':' ducks!'));punchSnd('whoosh')}
+  upd()};
+ const on=(id,f)=>{const el=$$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();if(!el.disabled)f()});el.addEventListener('click',e=>{if(e.detail===0)f()})};
+ on('hit',()=>{sn++;sn%3===0?hit(2,.7,220,'krok'):hit(1,.85,150,'jab')});
+ on('kick',()=>hit(3,.65,450,'kick'));
+ on('low',()=>{if(!ready())return;const t=Date.now();cd=t+1200;show('yl','translateY(-22px) scale(.85)',260);const d=3+gl;eh-=d;combo++;stun=t+2300;wind=null;guard=0;sfx('squeak');punchSnd('low');burst(150,120,'DONK!',1.2);anim('en','translateY(10px) scaleY(.88)',900);pop('BELOW THE BELT!');
+  if(Math.random()<.5){warn++;msg('Referee: WARNING – that was below the belt! ('+warn+'/3) '+nm+' squeaks in a high voice.');if(warn>=3){upd();return fin(false,'dq')}}else msg(rnd([nm+' doubles over and squeaks like a kettle!',nm+': “Owww… cheater…” (in a very high voice)','The referee looked away. '+nm+' sees stars – and not just in the sky.']));
+  if(eh<=0)ko();else lowCU();upd()});on('sup',()=>{if(pw>=100)hit(5,1,300,'super')});
+ on('spt',()=>{if(!ready())return;const t=Date.now();cd=t+700;show('spit','translateY(-70px) scale(.6)',140);
+  {if(done)return;eblind=Date.now()+1800;guard=0;wind=null;next=Date.now()+2100;sfx('bad');pop('PTOO!');
+   if(Math.random()<.4){warn++;msg('Referee: WARNING for spitting! ('+warn+'/3)');if(warn>=3){upd();return fin(false,'dq')}}
+   else msg(rnd([nm+': “EWW! Right in the eye!”',nm+' can’t see a thing – hit now, double damage!']));upd()}});
+ on('def',()=>{if(done)return;defT=Date.now();anim('gl','translate(48px,-48px)',450);anim('gr','translate(-48px,-48px)',450)});
+ function ko(){done=true;clearInterval(iv);closeup(true);punchSnd('super');setTimeout(()=>bellRing(3),900);setTimeout(()=>cheer(2.4,.1),600);let n=0;anim('en','translateY(130px) rotate(-18deg)',3000);const c=setInterval(()=>{n++;msg('The referee counts… '+n+(n>=3?' – KNOCKOUT!':''));pop(n>=3?'K.O.!':String(n));if(n>=3){clearInterval(c);setTimeout(()=>fin(true,'ko'),700)}},500)}
+ const iv=setInterval(()=>{if(done)return;if(!$$('ringsvg')){done=true;clearInterval(iv);return}const t=Date.now(),dt=(t-last)/1000;last=t;if(q&&ready())q();
+  if(t<pauseTill){upd();return}
+  rt-=dt;
+  if(rt<=0){if(round<3){round++;rt=30;wind=null;next=t+2200;pauseTill=t+2000;$$('rd').textContent=round;bellRing(2);msg('Round '+(round-1)+' over! Granny: “'+rnd(['Aim for the nose!','Kick the shins!','You’re better than Grandpa was!'])+'”');upd();return}
+   done=true;clearInterval(iv);return fin(yh/5>Math.max(0,eh)/max,'points')}
+  if(!wind&&t>=next&&stun<t&&eblind<t){const r=Math.random();
+   if(r<sy.guard&&guard<t){guard=t+1300;next=t+1500;msg(nm+' puts up a guard – kick!')}
+   else if(r<sy.guard+sy.dirty){blind=t+1200;next=t+1800;sfx('bad');if(Math.random()<.5){show('espit','scale(9)',700);msg(nm+' SPITS at you! You can’t see a thing!')}else msg(k.id==='chip'?'Chip throws dollar bills in your face! All you can see is Benjamin Franklin!':nm+' throws a crypto brochure in your face!')}
+   else{const q=Math.random(),type=q<sy.kick?'spark':q<sy.kick+sy.heavy?'sving':'rak';wind={type,at:t+sy.w*1.6,fake:Math.random()<sy.fake*.6};$$('eg').style.transform='translate(-18px,-14px) rotate(-20deg) scale(.9)'}}
+  if(wind&&t>=wind.at){const w=wind;wind=null;$$('eg').style.transform='';next=t+(sy.gap[0]+Math.random()*(sy.gap[1]-sy.gap[0]))*1.3;
+   if(w.fake)msg('Feint! '+nm+' laughs at you.');
+   else{if(w.type==='spark')show('el','translateY(10px) scale(2.6)',260);else anim('eg','translate(40px,-10px) scale(2.8)',170);const dd=w.at-defT;
+    if(dd>=0&&dd<=450){counter=t+1600;pw=Math.min(100,pw+20);punchSnd('block');burst(150,120,'PERFECT!',1.1,'#7fb0d8');msg('Perfect block! Punch now – triple damage!')}
+    else if(dd>=0&&dd<=1100){stun=t+700;pw=Math.min(100,pw+10);punchSnd('block');burst(150,125,'BLOCK!',1,'#bfe3f2');msg('Blocked! (Tap a bit later to COUNTER.)')}
+    else{const d=w.type==='rak'?1:2;yh-=d;if(!pr)S.ork-=d;combo=0;punchSnd('hurt');flashR('#c8372d');shake(11);burst(150,110,w.type==='spark'?'AJ!':'SMACK!',1.5,'#ff8a65');anim('cam','translate(12px,8px) rotate(4deg)',220);
+     msg((w.type==='spark'?nm+' kicks you!':w.type==='sving'?nm+' swings and connects!':nm+' hits you in the jaw!')+(dd<0?' You tapped too late.':' Tap DEFEND when it flashes red.'));
+     if(yh<=0){done=true;clearInterval(iv);return fin(false,'ko')}}}}
+  upd()},30);
+ upd();bellRing(2);
+ function fin(ok,how){done=true;clearInterval(iv);
+  if(pr){sfx(ok?'win':'bad');modal(`<h2>${ok?(how==='ko'?'Knockout!':'Win on points!'):how==='dq'?'Disqualified for foul play!':'You lost'}</h2><p>Sparring match against ${nm}. No hearts, money or time are used.</p><div class="row"><button id="again">Again</button><button id="ok" class="alt">Done</button></div>`);$('again').onclick=()=>boxa(k);$('ok').onclick=closeModal;return}
+  spend(15);
+  if(ok&&k.id==='lennart'){S.fort=cl(S.fort-15);S.miss=cl(S.miss+10);S.glad=cl(S.glad-15);setTimeout(()=>notify('Granny is desperate!','“That was my SON! Whom I haven’t seen since 1968!”'),600)}
+  if(ok&&k.id==='dolores'){S.fakeOut=S.fakeOut||0}
+  if(ok){S.kin=S.kin.filter(x=>x!==k);S.c.kin++;if(k.id==='chip')S.chipOut=1;if(k.blank)S.c.blank=1;S.fort=cl(S.fort+2-warn);S.miss=cl(S.miss-3);const loot=how==='ko'?rnd([100,200,300,500]):rnd([0,50,100]);S.kr+=loot;S.wins=(S.wins||0)+1;sfx('win');
+   const t=S.wins>=6?'Heavyweight champ of the apartment':S.wins>=3?'Dreaded boxer of the hallway':'Promising amateur';
+   modal(`<h2>${how==='ko'?'Knockout!':'Win on points!'}</h2><p>${k.n} staggers out the door${loot?` and drops the wallet. You find <b>${fmt(loot)}</b>`:''}.</p><p>${k.n}: ”${rnd(['I’m going to sue you!','This wasn’t fair!','Mom! Your grandchild hit me!','I’ll be back with a lawyer!'])}”</p><p>Granny: “${warn?'A little less spitting next time, sweetheart. But well done!':rnd(['Just like when Grandpa boxed at the fair!','Cheapskate! Well done, sweetheart.','Get out and don’t come back!'])}”</p><p>Teeth knocked out: <b>${teeth}</b> · Wins: <b>${S.wins}</b> · Title: <b>${t}</b></p><div class="row"><button id="ok">Back</button></div>`)}
+  else{if(how==='dq')S.fort=cl(S.fort-4);modal(`<h2>${how==='dq'?'Disqualified for foul play!':how==='ko'?'You hit the floor!':'Lost on points'}</h2><p>${how==='dq'?'The referee stops the fight after three warnings. Granny is a little ashamed of you.':k.n+' won this time.'} Rest, eat a sandwich and try again.${S.upg.handskar?'':' Boxing gloves from the shop make your punches harder.'}</p><div class="row"><button id="ok">Back</button></div>`)}
+  if(ok&&how==='ko'){const rb=document.createElement('button');rb.textContent='Watch the replay';rb.className='gold';$('ok').parentNode.prepend(rb);rb.onclick=()=>film('ko',{n:k.n,col:k.col})}
+  $('ok').onclick=closeModal}
+}
+
+/* ---------- samtal med mormor ---------- */
+const hasJ=n=>S.jewels.some(j=>j[0]===n);
+const TALK=[
+ {id:'varfor',c:()=>S.dag===1,q:'It’s been a while since you visited this often. What’s happened?',o:[
+  ['I’ve missed you, Granny.',{glad:8,miss:-8},'Oh… that’s the nicest thing I’ve heard all year.'],
+  ['Mom asked me to help out.',{glad:2,miss:-2},'Honest, at least. I like that.'],
+  ['I heard you’re going to write a will?',{glad:-10,miss:20},'I see. So THAT’s why you’re here. Hmm.']]},
+ {id:'roger',c:()=>S.dag>=3&&S.c.kin>0||S.dag>=4,q:'Roger says you’re only here for my money. Is that true?',o:[
+  ['Roger wanted to sell your summer cottage.',{miss:-6,fort:2},'Hehe. That’s true, that is.'],
+  ['No, I’m here for you.',{miss:-4,glad:4},'Mm. We’ll see.'],
+  ['A little money wouldn’t hurt…',{miss:15,glad:-5},'So honest it hurts.']]},
+ {id:'kuvert',c:()=>S.dag>=2,q:'Can you help me count my pension? There should be $400 in the envelope.',o:[
+  ['Count carefully and hand it all back.',{miss:-10,fort:3},'Exactly $400. You’re a gem.'],
+  ['Slip a fifty into your pocket.',()=>{S.kr+=500;if(Math.random()<.6){S.miss=cl(S.miss+30);return'… $350? I counted it this morning. Strange. Very strange.'}S.miss=cl(S.miss+5);return'Four hundred. Good. (She didn’t count it.)'}],
+  ['Suggest a card game instead.',{glad:5},'Yes, money is boring. Get the cards out!']]},
+ {id:'fickur',c:()=>S.dag>=2,q:'Have you seen Grandpa’s pocket watch? It was in the drawer yesterday.',o:()=>hasJ('Grandpa’s pocket watch')?[
+  ['Give it back: “I found it!”',()=>{S.jewels.splice(S.jewels.findIndex(j=>j[0]==='Grandpa’s pocket watch'),1);S.miss=cl(S.miss-15);S.glad=cl(S.glad+10);return'Oh! You’re an angel. It still ticks, just like him.'}],
+  ['No, never seen it.',{miss:20},'Strange. It has never gone missing before.']]:[
+  ['I’ll help you look.',{miss:-5,glad:5},'You’re kind. It’ll turn up, I’m sure.'],
+  ['Brad probably took it.',{miss:-2},'That wouldn’t surprise me one bit.']]},
+ {id:'morfar',c:()=>true,q:'You know what Grandpa used to say? “Money is just paper. It’s people that count.”',o:[
+  ['He was right.',{glad:8,miss:-5},'Yes. He was usually right. Except about fishing.'],
+  ['Tell me more about him.',{glad:12,miss:-6},'He proposed in a rowing boat and dropped the ring in the lake. We got married anyway.'],
+  ['How much paperwork are we talking?',{miss:15,glad:-5},'Goodness! You sound just like Roger.']]},
+ {id:'skap',c:()=>S.miss>=45,q:'I’m not stupid, you know. Someone has been rummaging in my cupboards.',o:[
+  ['Sorry. I was looking for cat food.',{miss:-2},'In the nightstand? I see.'],
+  ['It was Brad for sure!',{miss:-6},'Hm. Sounds like Brad.'],
+  ['You’re right. Sorry, Granny.',{miss:-15,fort:2,glad:-3},'Thank you for being honest. It means more than you think.']]},
+ {id:'bank',c:()=>S.dag>=3,q:'My hand hurts so much. Could you fill in this bank form for me?',o:[
+  ['No, let’s call the bank together.',{miss:-12,fort:3},'Wise. That was a test, by the way.'],
+  ['Sure! (Type in your own account number.)',()=>{S.kr+=1000;S.miss=cl(S.miss+40);return'Wait… that’s YOUR account number! I’m wearing my glasses, you know.'}],
+  ['Sure, I’ll write exactly what you say.',{miss:-3,glad:3},'Thank you, dear. You have nice handwriting.']]},
+ {id:'jul',p:1,c:()=>S.dag===4,q:'What would you like for Christmas, sweetheart?',o:[
+  ['Just that you’re healthy.',{miss:-8,glad:10},'Oh, stop it. You’re making me cry into my herring.'],
+  ['Maybe a new cell phone?',{miss:3},'A cell phone. I see. You young people.'],
+  ['A little advance on the inheritance?',{miss:25,glad:-10},'AN ADVANCE?! I’m still alive, thank you very much!']]},
+ {id:'coin',p:1,c:()=>S.dag>=5&&S.dag<=6,q:'Brad wants me to buy BradCoin for $10,000. He promises it’ll go up 400 percent. What do you think?',o:[
+  ['Absolutely not, it’s a pyramid scheme!',{miss:-6,fort:3},'You’re right. Brad can’t even count change.'],
+  ['Go for it! Sounds like a good deal.',()=>{buyCoin();return'Oh well. Let’s do it then. Brad was so happy he cried.'}],
+  ['Let’s ask a lawyer first.',{miss:-4},'Wise. But lawyers cost an arm and a leg, you know.']]},
+ {id:'lennart',p:1,c:()=>S.c.lennart>=1,q:'I never told anyone about Leonard. I was 19 and unmarried. You couldn’t have a baby like that back then.',o:[
+  ['How lovely that you found each other.',{glad:15,miss:-10},'Yes. It’s the loveliest thing that’s happened in ages.'],
+  ['Tell me about him.',{glad:10,miss:-5},'He was so little. He had your nose, actually.'],
+  ['Does he get to inherit now too?',{miss:20,glad:-8},'Yes, he has a right to his legal share. Is that all you think about?']]},
+ {id:'dolores',p:1,c:()=>!!S.fakeOut,q:'So Dolores wasn’t my cousin at all?',o:[
+  ['No, her name is Doris and she’s from New Jersey.',{glad:5,miss:-5,fort:2},'New Jersey! That explains a lot.'],
+  ['I protected you, Granny.',{miss:-8,fort:3},'You did. Thank you, sweetheart.']]},
+ {id:'advokat',p:1,c:()=>!!S.law,q:'I heard you hired a lawyer. Why?',o:[
+  ['To protect you from the family.',{miss:-5,fort:2},'This family probably needs it.'],
+  ['To secure my share of the inheritance.',{miss:15},'Well, well. YOUR share.'],
+  ['She was free.',{miss:5,glad:3},'Vivian Hart? Free? Ha! I’ve heard of her.']]},
+ {id:'gruv',c:()=>S.dag>=5&&S.mp.gruv>0,q:()=>`Northern Mining is at $${(S.px.gruv/10).toFixed(2)}. Should I sell my ${S.mp.gruv} shares?`,o:[
+  ['Sell it all and put it in the bank.',()=>{S.formo+=S.mp.gruv*S.px.gruv;S.mp.gruv=0;S.miss=cl(S.miss-2);return'Sold! The money is safe in the bank now.'}],
+  ['Keep them, mines always go up.',{miss:0},'Grandpa said that too. 1974.'],
+  ['Buy 200 more!',()=>{const c=200*S.px.gruv;S.formo-=c;S.mp.gruv+=200;return'Goodness. Now I’m a mining baron!'}]]},
+ {id:'sill',c:()=>S.dag>=5&&S.fort>=55&&S.mp.sill>=20,q:'I was thinking of giving you 20 shares in Swedish Herring Co. Do you want them now?',o:[
+  ['Yes please, Granny!',()=>{S.mp.sill-=20;S.yp.sill+=20;S.miss=cl(S.miss+5);return'Here you go. Don’t sell them right away now.'}],
+  ['Keep them, you need them more.',{miss:-8,fort:3},'You’re too nice for this family.']]},
+ {id:'misse',c:()=>S.dag>=3,q:'I’m thinking of leaving everything to Mittens in my will.',o:[
+  ['She deserves it.',{glad:10,miss:-6},'Hehe! She’d spend it all on herring.'],
+  ['Cats can’t inherit, Granny.',{miss:2,glad:-2},'Spoilsport. But you’re probably right.'],
+  ['What about me?!',{miss:18,glad:-6},'Yes, what about you. I wonder that too.']]},
+ {id:'hundra',c:()=>S.dag>=2,q:'The doctor says I could live to be a hundred. What do you think about that?',o:[
+  ['Lovely! At least a hundred!',{glad:12,miss:-6},'Then you’ll have to put up with me for a long time.'],
+  ['A hundred? That long…',{miss:20,glad:-10},'Sorry for existing, then.'],
+  ['Then you’ll have to eat more vegetables.',{glad:2},'Vegetables. I see. Do they even count as food?']]},
+ {id:'dans',c:()=>true,q:'Grandpa and I danced the foxtrot every Saturday. Can you dance?',o:[
+  ['Teach me, Granny!',{glad:15,miss:-5},'One, two, three… ow, my foot! But you’re good.'],
+  ['No, that’s silly.',{glad:-5},'Silly? That’s how I got your grandpa!']]},
+ {id:'roger2',c:()=>S.dag>=4,q:'Roger invited me to a restaurant. Do you think he wants something?',o:[
+  ['He probably wants to talk about the summer cottage.',{miss:-5,fort:2},'I think so too. Then I’ll order lobster.'],
+  ['Maybe he just misses you.',{glad:3},'Roger? Ha!'],
+  ['Bring me along, and the three of us can talk inheritance.',{miss:15},'You’re all as bad as each other.']]},
+  {id:'hemlis',p:3,c:()=>S.dag>=7,q:'My real name is Margaret Vanderholt. My family owns half of Boston. In 1962 I fell in love with a Swedish sailor – your grandpa – and ran away. I have never regretted it.',o:()=>[
+  ...((S.clues||0)>=2?[['I’ve already figured it out, Granny.',{miss:-6,fort:5,glad:6},'Smart. You have your grandpa’s nose – and his brain.']]:[]),
+  ['Why have you never said anything?',{glad:10,miss:-8},'Because money ruins families. Just look at Roger.'],
+  ['Grandpa must have been worth it.',{glad:18,miss:-12},'Every single day. Every single day.'],
+  ['So you’re a BILLIONAIRE?!',{miss:25,glad:-5},'Look how fast those eyes turn into dollar signs.']]},
+ {id:'stiftelse',p:3,c:()=>S.dag===8&&S.talked.includes('hemlis'),q:'The family trust in Boston wants to give me back my share: $60 million. Should I accept it?',o:[
+  ['Yes, it’s yours. You deserve it.',()=>{S.vand=1;S.glad=cl(S.glad+5);return'Then I will. And I know exactly who should get them.'}],
+  ['No, money made them unhappy.',()=>{S.vand=0;S.miss=cl(S.miss-20);S.glad=cl(S.glad+10);return'You’re the only one in the family who understands.'}],
+  ['Take them and give me half!',()=>{S.vand=1;S.miss=cl(S.miss+35);return'Half?! You haven’t even made the bed today.'}]]},
+ {id:'dromhus',c:()=>S.dag>=3,q:'Sometimes I dream of a big house by the sea. With horses and a fountain in the garden.',o:[
+  ['Tell me more!',{glad:8,miss:-3},'Oh, it was just a dream. (She looks away.)'],
+  ['Sounds expensive.',{miss:5},'Very expensive. Er… I mean, in the dream.']]},
+ {id:'boston',c:()=>S.dag>=4,q:'If you ever go to Boston – don’t go to Beacon Hill.',o:[
+  ['Why’s that?',{glad:3},'People there think money is everything.'],
+  ['You’ve been to Boston?!',{glad:-2,miss:-2},'Me? Oh no. Never. (She blushes and changes the subject.)']]},
+{id:'notarie',p:2,c:()=>S.dag===8,q:'The notary is coming today. What do you think I should do with my money?',o:[
+  ['Give it to Mittens and the cat shelter.',{miss:-15,glad:8},'Hahaha! Maybe I will. Mittens would be thrilled.'],
+  ['It’s your money. Do what you want.',{miss:-10,fort:3},'Wisely said. That’s exactly what I plan to do.'],
+  ['Give it all to me, of course!',{miss:30},'There you go. The mask finally slipped.']]}
+];
+const SMALL=['When I was young we danced all night in the barn.','A bun used to cost ten cents.','Mittens is smarter than the whole city council.','Bingo Night was better in the old days.'];
+function talk(){
+ const free=x=>!S.talked.includes(x.id)&&x.c(),t=TALK.filter(free).sort((a,b)=>(b.p||0)-(a.p||0))[0];
+ const face=`<svg viewBox="-30 -40 60 60" width="84" height="84" aria-hidden="true">${person(0,0,1.6,'#3f6fa0','#d8d6d6',{bun:1,glass:1,mood:S.miss>=50?.4:.9})}</svg>`;
+ if(!t){S.c.talk++;S.glad=cl(S.glad+8);S.miss=cl(S.miss-2);spend(15);modal(`${face}<h2>Granny says</h2><p>”${rnd(SMALL)}”</p><p style="font-size:14px;color:#4f86b8"><b>Happiness +8 · Suspicion −2</b></p><div class="row"><button id="ok">Back</button></div>`);$('ok').onclick=closeModal;return}
+ const opts=typeof t.o==='function'?t.o():t.o;
+ modal(`${face}<h2>Granny wonders</h2><p style="font-size:18px">”${typeof t.q==='function'?t.q():t.q}”</p><div class="shop">${opts.map((o,i)=>`<button class="alt" data-a="${i}" style="text-align:start">${o[0]}</button>`).join('')}</div>`);
+ $('box').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
+  const o=opts[+b.dataset.a],b4={glad:S.glad,miss:S.miss,fort:S.fort,kr:S.kr};let reply;
+  if(typeof o[1]==='function')reply=o[1]();else{for(const k in o[1])S[k]=cl(S[k]+o[1][k]);reply=o[2]}
+  S.talked.push(t.id);S.c.talk++;spend(15);
+  const d=[['Happiness','glad'],['Suspicion','miss'],['Trust','fort'],['Money','kr']].map(([l,k])=>{const v=Math.round((S[k]-b4[k]));return v?`<span style="color:${(k==='miss')===(v>0)?'#c8372d':'#4f86b8'}">${l} ${v>0?'+':v<0?'−':''}${k==='kr'?fmt(Math.abs(v)):Math.abs(v)}</span>`:''}).filter(Boolean).join(' · ');
+  sfx(S.miss>b4.miss?'bad':'coin');
+  modal(`${face}<h2>Granny answers</h2><p style="font-size:18px">”${reply}”</p><p style="font-size:14px"><b>${d||'Nothing noticeable'}</b></p><div class="row"><button id="ok">Back</button></div>`);$('ok').onclick=closeModal});
+}
+
+/* ---------- filmsnuttar ---------- */
+const FS=(()=>{try{return JSON.parse(localStorage.getItem('mormor-films'))||{}}catch(e){return{}}})();
+function unlock(id){FS[id]=1;try{localStorage.setItem('mormor-films',JSON.stringify(FS))}catch(e){}}
+const W=(cls,inner,d=0,st='')=>`<g class="${cls}" style="animation-delay:${d}s;${st}">${inner}</g>`;
+const TX=(x,y,t,sz=18,c='#fff',cls='pp',d=0)=>W(cls,`<text x="${x}" y="${y}" text-anchor="middle" font-size="${sz}" font-weight="800" fill="${c}" stroke="#2d1b28" stroke-width="${sz/6}" paint-order="stroke" font-family="Baloo 2,Nunito,sans-serif">${t}</text>`,d);
+const coin=(x,y)=>Ci(x,y,8,'#e2a83a')+`<text x="${x}" y="${y+3}" text-anchor="middle" font-size="8" font-weight="800" fill="#2d1b28" font-family="Nunito">$</text>`;
+const heart=(x,y)=>`<path d="M${x} ${y+6} l-7 -7 a4 4 0 0 1 7 -5 a4 4 0 0 1 7 5z" fill="#d9467a"/>`;
+const star=(x,y)=>`<path d="M${x} ${y-9} L${x+2} ${y-2} ${x+9} ${y} ${x+2} ${y+2} ${x} ${y+9} ${x-2} ${y+2} ${x-9} ${y} ${x-2} ${y-2}Z" fill="#fff"/>`;
+const tear=(x,y)=>`<path d="M${x} ${y} q3 6 0 8 q-3 -2 0 -8z" fill="#8cc8e6"/>`;
+const LIV=()=>R(0,14,300,110,'#efc9bb')+R(0,124,300,32,'#c48b5e')+R(108,52,84,76,'#6b2d5c',26);
+const HALL=()=>R(0,14,300,110,'#e2d6c6')+R(0,124,300,32,'#b5aa9f')+R(222,38,58,86,'#7b4a31',3)+Ci(270,84,3,'#e2a83a');
+const RING=()=>R(0,14,300,142,'#ead3c8')+R(0,124,300,32,'#a65591')+R(0,60,300,3,'#fff8')+R(0,80,300,3,'#fff8');
+const CHART=()=>R(0,14,300,142,'#1e1e2a')+[40,70,100,130].map(y=>R(10,y,280,1,'#ffffff22')).join('');
+const MOR=(x=150,y=108,s=2.4,m=.9)=>person(x,y,s,'#3f6fa0','#d8d6d6',{bun:1,glass:1,mood:m});
+const ME=(x,y,s=2.3)=>person(x,y,s,'#c8372d','#5e3622',{mood:1});
+const KP=(id,x,y,s=2.1,m=.8)=>person(x,y,s,KIN[id][1],'#4a3428',{mood:m});
+const FILMS={
+ intro:{t:'Family Reunion',s:[
+  {d:2400,f:'bell',v:()=>R(0,0,300,170,'#2d1b28')+TX(150,82,'GRANNY’S WILL',30,'#e2a83a')+TX(150,110,'a family tragicomedy in eight days',13,'#fff','pp',.6),c:''},
+  {d:2800,f:'coin',v:()=>LIV()+MOR()+[40,80,220,260,30,270].map((x,i)=>W('drp',coin(x,40+(i%3)*22),i*.2)).join(''),c:'Granny has $85,000 in the bank and in stocks.'},
+  {d:3000,f:'bell',v:()=>LIV()+MOR()+W('slR',KP('roger',36,120)+KP('gunilla',78,124))+W('slL',KP('sten',222,124,2.4)+KP('bengt',266,120),.3)+TX(57,66,'$! $!',14,'#e2a83a','pp',1)+TX(244,62,'$$$!',16,'#e2a83a','pp',1.3),c:'The family has already worked out exactly how much.'},
+  {d:2800,v:()=>W('zm',LIV()+MOR(150,108,2.4,.6),0,'transform-box:view-box;transform-origin:150px 82px')+W('pp',star(164,76),1.5),c:'But Granny isn’t stupid.'},
+  {d:2600,v:()=>LIV()+MOR()+W('slR',ME(56,122))+TX(56,70,'Hi Granny!',13,'#fff','pp',.9),c:'Now it’s your turn to look after her. Good luck.'}]},
+ ko:{t:'Replay: knockout',s:[
+  {d:1500,f:'bad',v:()=>R(0,0,300,170,'#111')+W('bl',TX(150,94,'● REPLAY',28,'#c8372d','')),c:'Slow motion…'},
+  {d:2900,f:'hit',v:o=>RING()+W('slR',ME(100,118,2.6))+W('fal',person(200,118,2.6,o.col,'#4a3428',{mood:.3}),.3)+TX(160,66,'POW!',32,'#e2a83a','pp',.5),c:o=>o.n+' takes the punch. In slow motion. From three angles.'},
+  {d:2700,v:o=>RING()+`<g transform="translate(205 142) rotate(-90)">${person(0,0,2.6,o.col,'#4a3428',{mood:.2})}</g>`+[0,1,2].map(i=>W('flt',Ci(196+i*12,104,4,'#e2a83a'),i*.3)).join('')+TX(150,58,'1… 2… 3…',22,'#fff','pp',.2)+TX(110,100,'K.O.!',34,'#c8372d','pp',1.6),c:'The referee counts to three.'},
+  {d:2500,f:'win',v:()=>RING()+W('jmp',MOR(150,112,2.2,1))+W('pp',R(118,40,64,24,'#fff',5)+`<text x="150" y="57" text-anchor="middle" font-size="14" font-weight="800" fill="#c8372d" font-family="Nunito">GO GO!</text>`,.2),c:'Granny: “Just like when Grandpa boxed at the fair!”'}]},
+ lennart:{t:'Leonard Comes Home',s:[
+  {d:2900,f:'bell',v:()=>HALL()+W('slL',KP('lennart',226,122,2.4,.6)+R(244,104,16,12,'#fff8e6',1)),c:'In 1968 Granny had to give up her son. Now he’s standing in the hallway.'},
+  {d:3000,f:'win',v:()=>LIV()+W('slR',MOR(118,112,2.4,1))+W('slL',KP('lennart',184,112,2.4,1))+[0,1,2,3].map(i=>W('flt',heart(128+i*15,74),i*.35)).join(''),c:'“My boy! After all these years!”'},
+  {d:2600,v:()=>LIV()+MOR(104,112,2.2,1)+KP('lennart',196,112,2.2,1)+catSVG(150,136,1.6,false)+W('flt',tear(141,126)),c:'Even Mittens sheds a tear. Almost.'}]},
+ dolores:{t:'Cousin Dolores exposed',s:[
+  {d:2700,v:()=>HALL()+W('slL',KP('dolores',170,120,2.4,1)+E(170,70,32,6,'#d9467a')+R(156,54,28,16,'#d9467a',6)+R(156,88,12,6,'#111',2)+R(172,88,12,6,'#111',2)),c:'“Darling! Cousin Dolores from Florida! Where’s the will?”'},
+  {d:2700,f:'hit',v:()=>HALL()+KP('dolores',170,120,2.4,.3)+[160,170,180].map(x=>Ci(x,70,4,'#e8e0f0')).join('')+W('fly',E(170,70,32,6,'#d9467a')+R(156,54,28,16,'#d9467a',6)+Ci(170,62,14,'#e8c26a'),.2),c:'The DNA test was a saliva sample from a dachshund.'},
+  {d:2600,f:'bad',v:()=>HALL()+W('shk',KP('dolores',170,120,2.4,.2))+TX(150,58,'DORIS',32,'#c8372d','pp',.2)+TX(150,86,'from Ohio',16,'#fff','pp',.7),c:'She runs for the bus. Granny’s money stays home.'}]},
+ crash:{t:'BradCoin crashes',s:[
+  {d:2700,f:'coin',v:()=>CHART()+`<path class="drw" d="M20 140 L80 122 L130 100 L180 62 L222 36" stroke="#7fb0d8" stroke-width="4" fill="none"/>`+TX(150,40,'BENGTCOIN +400 %',18,'#e2a83a','pp',.9),c:'Brad promised a rocket to the moon…'},
+  {d:2700,f:'bad',v:()=>CHART()+`<path d="M20 140 L80 122 L130 100 L180 62 L222 36" stroke="#7fb0d8" stroke-width="4" fill="none"/><path class="drw" d="M222 36 L240 118 L260 146 L286 152" stroke="#c8372d" stroke-width="5" fill="none"/>`+W('shk',TX(140,96,'−90 %',36,'#c8372d','pp',.9)),c:'…it landed in Ohio.'},
+  {d:2600,v:()=>LIV()+KP('bengt',150,116,2.6,.2)+[0,1].map(i=>W('flt',tear(140+i*20,88),i*.4)).join(''),c:'Brad: “It’s the market’s fault!”'}]},
+ genom:{t:'Busted',s:[
+  {d:2700,v:()=>R(0,14,300,110,'#d9c7e6')+R(0,124,300,32,'#d9b48f')+R(176,40,88,84,'#7b4a31',4)+W('shk',ME(150,120,2.4))+[0,1,2].map(i=>W('flt',coin(180+i*16,82),i*.3)).join(''),c:'You thought nobody saw you digging through the cupboards…'},
+  {d:2900,f:'bad',v:()=>W('zm',LIV()+MOR(150,108,2.4,.2),0,'transform-box:view-box;transform-origin:150px 82px')+W('pp',star(165,77),1.6),c:'Granny: “I’m old. Not blind.”'},
+  {d:2400,f:'bad',v:()=>R(0,0,300,170,'#2d1b28')+W('pp',`<g transform="rotate(-12 150 85)"><rect x="58" y="56" width="184" height="58" rx="8" fill="none" stroke="#c8372d" stroke-width="6"/><text x="150" y="99" text-anchor="middle" font-size="36" font-weight="800" fill="#c8372d" font-family="Baloo 2,sans-serif">DISINHERITED</text></g>`),c:''}]},
+ hemlis:{t:'Granny’s Secret',s:[
+  {d:2800,f:'bell',v:()=>R(0,14,300,142,'#e9dcc0')+W('pp',R(50,30,200,110,'#f6efe0',2)+R(60,40,180,4,'#2d1b28')+`<text x="150" y="62" text-anchor="middle" font-size="12" font-weight="800" fill="#2d1b28" font-family="Georgia,serif">THE BOSTON HERALD · 1962</text><text x="150" y="92" text-anchor="middle" font-size="20" font-weight="800" fill="#2d1b28" font-family="Georgia,serif">HEIRESS VANISHES</text>`+R(70,104,70,26,'#cbbd9c',2)+R(150,106,80,3,'#2d1b28')+R(150,114,70,3,'#2d1b28')+R(150,122,76,3,'#2d1b28')),c:'Boston, 1962. An heiress vanishes without a trace.'},
+  {d:3000,v:()=>R(0,14,300,110,'#9fd3f0')+R(0,124,300,32,'#7fb069')+R(150,40,130,84,'#f6efe0',4)+R(200,24,30,20,'#f6efe0')+[0,1,2,3].map(i=>R(160+i*30,56,16,22,'#4f86b8',2)).join('')+E(110,128,28,7,'#cfe6ef')+R(106,104,8,22,'#e6e6e6')+W('slL',person(60,122,2.3,'#d9467a','#7b4a31',{mood:.9})+R(76,112,16,14,'#7b4a31',2)),c:'Margaret Vanderholt, 19, heiress to a billion-dollar fortune…'},
+  {d:3000,f:'win',v:()=>R(0,14,300,110,'#f2a96b')+R(0,124,300,32,'#4f86b8')+`<path d="M60 124 L240 124 L220 146 L80 146Z" fill="#7b4a31"/>`+R(146,60,4,64,'#5e3622')+`<path d="M150 62 L150 112 L196 112Z" fill="#fff"/>`+person(110,112,2,'#d9467a','#7b4a31',{mood:1})+person(190,112,2,'#2f4a7a','#e8c26a',{mood:1})+R(178,80,24,6,'#fff',2)+[0,1,2].map(i=>W('flt',heart(140+i*12,70),i*.4)).join(''),c:'…fell in love with a Swedish sailor – your grandpa – and ran away to Europe.'},
+  {d:2800,f:'bad',v:()=>LIV()+MOR(150,108,2.4,.9)+['roger','gunilla','sten','bengt'].map((id,i)=>W('shk',KP(id,[36,78,222,266][i],124,2,.2),i*.1)).join('')+TX(150,44,'BILLIONAIRE?!',24,'#e2a83a','pp',.5),c:'60 years later the truth comes out. And the family finds out.'}]},
+ testamente:{t:'The will is read aloud',s:[
+  {d:2700,f:'hit',v:()=>LIV()+person(150,112,2.4,'#2d1b28','#1e1e24',{mood:.5})+W('unr',R(172,88,26,42,'#fff8e6',2),.4),c:'The notary clears his throat…'},
+  {d:2700,v:()=>LIV()+['roger','gunilla','sten','bengt'].map((id,i)=>KP(id,45+i*70,120,2,.4)+W('flt',tear(55+i*70,86),i*.25)).join(''),c:'The family is sweating. Roger is biting his nails.'},
+  {d:2400,f:'bell',v:()=>R(0,0,300,170,'#2d1b28')+W('pp',R(95,38,110,94,'#fff8e6',6))+TX(150,100,'?',54,'#6b2d5c','pp',.6),c:'And the inheritance goes to…'}]}
+};
+let qf=null;
+function queueFilm(id,o){if(busy)qf=[id,o||{}];else film(id,o)}
+function film(id,o={},then){
+ unlock(id);const F=FILMS[id];let i=0,tm;
+ const end=()=>{clearTimeout(tm);closeModal();if(then)then()};
+ const play=()=>{const sc=F.s[i],cap=typeof sc.c==='function'?sc.c(o):sc.c;
+  modal(`<div class="film"><svg viewBox="0 0 300 170" class="fl" role="img" aria-label="${F.t}">${R(0,0,300,170,'#111')}<g>${sc.v(o)}</g>${R(0,0,300,14,'#000')}${R(0,156,300,14,'#000')}<text x="8" y="10" font-size="8" fill="#fff8" font-family="Nunito">${F.t.toUpperCase()}</text></svg><p class="sub">${cap||'&nbsp;'}</p><div class="row"><button id="nx" class="alt">${i<F.s.length-1?'Next':'Done'}</button><button id="skip" class="alt">Skip</button></div></div>`);
+  if(sc.f)sfx(sc.f);$('skip').onclick=end;$('nx').onclick=()=>{clearTimeout(tm);i++;i<F.s.length?play():end()};
+  tm=setTimeout(()=>{i++;i<F.s.length?play():end()},sc.d)};
+ play();
+}
+function archive(){
+ modal(`<h2>Film archive</h2><p style="font-size:14px">Locked films unlock as you play. Perfect for screen recording to TikTok!</p><div class="shop">${Object.entries(FILMS).map(([id,f])=>FS[id]?`<button data-f="${id}">${f.t}</button>`:`<button class="alt" disabled>Locked – keep playing</button>`).join('')}</div><div class="row"><button id="ok" class="alt">Back</button></div>`);
+ $('box').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>film(b.dataset.f,{n:'Cousin Roger',col:KIN.roger[1]},archive));
+ $('ok').onclick=menu;
+}
+
+/* ---------- släpp ut ångan ---------- */
+const WP=[['handskar','Gloves'],['tarta','Cake'],['strom','Pickled herring'],['bulle','Frozen meatball'],['anka','Rubber duck'],['tander','Dentures']];let WPN='handskar';
+const WPSVG={handskar:()=>E(0,0,24,20,'#c8372d')+E(-6,-6,9,7,'#e0544a'),tarta:()=>E(0,10,22,5,'#fff')+`<path d="M-16 8 L16 8 L10 -10 L-10 -10Z" fill="#f6c1d6"/>`+R(-11,-12,22,5,'#fff',2)+Ci(0,-15,3.5,'#d9334a'),strom:()=>R(-14,-14,28,26,'#9aa7b0',4)+R(-14,-6,28,9,'#e2a83a')+`<path d="M-10 -18 q3 -6 0 -12 M0 -18 q3 -6 0 -12 M10 -18 q3 -6 0 -12" stroke="#7a8a3a" stroke-width="2" fill="none"/>`,bulle:()=>Ci(0,0,14,'#8a5a33')+Ci(-5,-5,2,'#fff')+Ci(4,-2,1.6,'#fff')+Ci(-1,5,1.8,'#fff')+Ci(6,6,1.4,'#e6f3fa'),anka:()=>E(0,6,16,11,'#ffd34d')+Ci(-9,-6,8,'#ffd34d')+`<path d="M-17 -6 l-7 2 7 2z" fill="#e2732a"/>`+Ci(-10,-8,1.5,'#2d1b28'),tander:()=>`<path d="M-18 -2 Q0 -14 18 -2 Q0 4 -18 -2Z" fill="#e88aa0"/><path d="M-18 2 Q0 14 18 2 Q0 -4 -18 2Z" fill="#e88aa0"/>`+[-12,-6,0,6,12].map(x=>R(x-2.4,-6,4.8,5,'#fff',1)+R(x-2.4,1,4.8,5,'#fff',1)).join('')};
+function angan(id){
+ id=id||rnd(['roger','gunilla','sten','bengt','chip','dolores']);const col=KIN[id][1],nm=KIN[id][0];let hits=0,stress=100,lastSide=1,said=0;
+ const ids=['roger','gunilla','sten','bengt','dolores','chip'];
+ modal(`<h2>Blow Off Steam</h2><p style="font-size:14px;margin:2px 0">Tap anywhere on <b>${nm}</b>. No rules, no time, no losing.</p>
+ <div class="bar" style="grid-template-columns:5.5em minmax(0,1fr)"><span>Your stress</span><div class="track"><div class="fill" id="sbar" style="width:100%;background:#c8372d;transition:width .3s,background .3s"></div></div></div>
+ <svg id="asv" viewBox="0 0 300 200" style="width:100%;display:block;border-radius:14px;margin-top:6px;touch-action:manipulation;cursor:pointer;transition:transform .06s"><defs><radialGradient id="asp" cx=".5" cy=".4" r=".75"><stop offset="0" stop-color="#fbe6cf"/><stop offset="1" stop-color="#8c3f78"/></radialGradient></defs>${R(0,0,300,200,'url(#asp)')}
+ <g id="af" style="transition:transform .08s;transform-box:fill-box;transform-origin:center bottom">${person(150,170,5,col,'#4a3428',{mood:.8})}<g id="adm" transform="translate(150 170) scale(5)"></g><g id="adm2" transform="translate(150 170) scale(5)"></g></g><g id="afx"></g></svg>
+ <p id="am" style="min-height:44px;font-weight:800;margin:6px 0">${nm}: ”${rnd(['What are you looking at?','I just want to talk to Granny…','Have you seen the will?'])}”</p>
+ <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px">${WP.map(([k,n])=>`<button data-w="${k}" class="${k===WPN?'gold':'alt'}" style="min-height:44px;padding:4px;font-size:13px">${n}</button>`).join('')}</div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${ids.map(x=>`<button class="${x===id?'':'alt'}" data-an="${x}" style="min-height:40px;padding:6px 10px;font-size:13px">${x==='chip'?'Chip':sN(KIN[x][0])}</button>`).join('')}</div><div class="row"><button id="ok" class="alt">Done</button></div>`);
+ const sv=$('asv'),dm=$('adm'),dm2=$('adm2'),fx=$('afx');let stinkT=0,dent=null;
+ const dmg=()=>{let s='';if(hits>=3)s+=Ci(-4,-10,3.8,'#3b2a4a')+Ci(-4,-10,2.3,'#6d4a8a');if(hits>=9)s+=Ci(4,-10,3.8,'#3b2a4a')+Ci(4,-10,2.3,'#6d4a8a');if(hits>=6)s+=R(-3,-5.4,6,1.4,'#fff')+R(-.8,-5.4,1.6,1.4,'#2d1b28');if(hits>=14)s+=R(4,-17,8,2.4,'#fff')+R(7,-19.5,2.4,7.4,'#fff');if(hits>=20)s+=Ci(-5,-19,3.2,'#e86a6a')+Ci(-5,-19,1.8,'#f29a9a');if(hits>=26)s+=R(-12,-14,7,2,'#fff')+R(-9.5,-16.5,2,7,'#fff');if(hits>=32)s+=`<g>${[0,1,2].map(i=>`<circle r="1.2" fill="#e2a83a"><animateMotion dur="1s" repeatCount="indefinite" begin="${-i/3}s" path="M-10 -24 a10 3 0 1 0 20 0 a10 3 0 1 0 -20 0"/></circle>`).join('')}</g>`;dm.innerHTML=s};
+ const hitAt=(x,y)=>{hits++;stress=Math.max(0,stress-2.5);const big=hits%5===0,w=WPN;
+  if(w==='handskar')punchSnd(big?'krok':'jab');else if(w==='tarta'){crack(.28,380,.6,'lowpass');thump(120,60,.12,.35)}else if(w==='strom'){crack(.2,500,.4,'lowpass');setTimeout(groan,150);stress=Math.max(0,stress-2)}else if(w==='bulle'){thump(700,280,.12,.5);crack(.05,3500,.35,'highpass')}else if(w==='anka')sfx('squeak');else if(w==='tander'){crack(.04,5000,.45,'highpass');setTimeout(()=>crack(.04,5000,.35,'highpass'),90)}if(hits%12===0)cheer(.8,.05);try{navigator.vibrate&&navigator.vibrate(big?35:15)}catch(e){}
+  lastSide=x<150?-1:1;const af=$('af');af.style.transform=`translateX(${lastSide*(big?20:10)}px) rotate(${lastSide*(big?9:4)}deg)`;setTimeout(()=>{if($('af'))af.style.transform=''},120);
+  sv.style.transform=`translate(${(Math.random()-.5)*(big?10:5)}px,${(Math.random()-.5)*(big?8:4)}px)`;setTimeout(()=>{if($('asv'))sv.style.transform=''},70);
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');const sc=big?1.4:1,pts=[...Array(14)].map((_,i)=>{const r=(i%2?11:24)*sc,a=i*Math.PI/7;return(x+Math.cos(a)*r).toFixed(1)+','+(y+Math.sin(a)*r).toFixed(1)}).join(' ');
+  g.innerHTML=`<g class="pp" style="transform-box:fill-box;transform-origin:center"><polygon points="${pts}" fill="${big?'#ffd34d':'#e2a83a'}" stroke="#2d1b28" stroke-width="2"/><text x="${x}" y="${y+4*sc}" text-anchor="middle" font-size="${11*sc}" font-weight="800" fill="#c8372d" stroke="#fff" stroke-width="2" paint-order="stroke" font-family="Baloo 2,sans-serif">${{tarta:'SPLAT!',strom:'STINKY!',bulle:'KLONK!',anka:'SQUEAK!',tander:'CHOMP!'}[w]||(big?rnd(['KABOOM!','SMACK!','CRASH!']):rnd(['POW!','BAM!','POOF!','THUD!']))}</text></g>`+(big?[0,1].map(i=>`<path class="tth${i+1}" d="M${x-3} ${y} h6 l-1 5 l-1.4 3 l-1.1 -2.4 l-1.1 2.4 l-1.4 -3z" fill="#fff" stroke="#cfc6b8" stroke-width=".6"/>`).join(''):'');
+  fx.append(g);setTimeout(()=>g.remove(),big?950:340);
+  const gl=document.createElementNS('http://www.w3.org/2000/svg','g');const from=lastSide<0?[40,220]:[260,220];gl.innerHTML=`<g style="transition:transform ${w==='handskar'?.07:.12}s;transform:translate(${from[0]-x}px,${from[1]-y}px)"><g transform="translate(${x} ${y+(w==='handskar'?8:0)})">${WPSVG[w]()}</g></g>`;fx.append(gl);requestAnimationFrame(()=>requestAnimationFrame(()=>{const q=gl.firstChild;if(q)q.style.transform='translate(0,0)'}));setTimeout(()=>{if(w==='anka'){const q=gl.firstChild;if(q){q.style.transition='transform .5s ease-out';q.style.transform=`translate(${lastSide*-90}px,-150px) rotate(${lastSide*-200}deg)`}setTimeout(()=>gl.remove(),500)}else gl.remove()},w==='handskar'?160:220);
+  const lx=(x-150)/5,ly=(y-170)/5;
+  if(w==='tarta'&&dm2.childElementCount<30){dm2.insertAdjacentHTML('beforeend',[0,1,2,3,4].map(i=>Ci(lx+(Math.random()-.5)*7,ly+(Math.random()-.5)*6,1.6+Math.random()*2.2,i%2?'#fff':'#f6c1d6')).join('')+Ci(lx,ly-2,.9,'#d9334a'))}
+  if(w==='bulle'&&dm2.childElementCount<30)dm2.insertAdjacentHTML('beforeend',Ci(lx,ly,2.4,'#e86a6a')+Ci(lx-.6,ly-.6,1.2,'#f29a9a'));
+  if(w==='tander'){if(dent)dent.remove();dm2.insertAdjacentHTML('beforeend',`<g transform="translate(${lx} ${ly}) scale(.22)">${WPSVG.tander()}</g>`);dent=dm2.lastElementChild}
+  if(w==='strom'){stinkT=Date.now()+1600;const st=document.createElementNS('http://www.w3.org/2000/svg','g');st.innerHTML=`<circle cx="150" cy="115" r="52" fill="#b5c95a" opacity=".35"/>`+[0,1,2,3,4].map(i=>`<path class="flt" style="animation-delay:${i*.15}s;transform-box:fill-box" d="M${100+i*25} 70 q6 -10 0 -20 q-6 -10 0 -20" stroke="#7a8a3a" stroke-width="3" fill="none"/>`).join('')+`<text x="150" y="112" text-anchor="middle" font-size="26" font-weight="800" fill="#2d1b28">x   x</text>`;fx.append(st);setTimeout(()=>st.remove(),1500)}
+  dmg();const b=$('sbar');b.style.width=stress+'%';b.style.background=stress>60?'#c8372d':stress>25?'#e2a83a':'#4f86b8';
+  if(w==='strom'&&Math.random()<.5)$('am').textContent=`${sN(nm)}: ”${rnd(['WHAT is that SMELL?!','I’m fainting… *thud*','No, not the fermented herring!'])}”`;else if(w==='tarta'&&Math.random()<.4)$('am').textContent=`${sN(nm)}: ”${rnd(['My hairdo!','Is that… princess cake?','Mmm… aj!'])}”`;else if(hits%4===0)$('am').textContent=`${sN(nm)}: ”${rnd(['OW!','Stop it!','I’m telling Mom!','Not the face!','Okay, okay, you can have the summer cottage!','My eye!','Why me?!','I take it all back!'])}”`;
+  if(stress<=0&&!said){said=1;S.glad=cl(S.glad+5);sfx('win');$('am').textContent='The stress is gone. You’re calm as a cucumber. Granny: “Feeling better now, sweetheart?”'}
+ };
+ sv.addEventListener('pointerdown',e=>{e.preventDefault();const r=sv.getBoundingClientRect(),x=(e.clientX-r.left)*300/r.width,y=(e.clientY-r.top)*200/r.height;hitAt(x,y)});
+ $('box').querySelectorAll('[data-an]').forEach(b=>b.onclick=()=>angan(b.dataset.an));$('box').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{WPN=b.dataset.w;$('box').querySelectorAll('[data-w]').forEach(x=>x.className=x.dataset.w===WPN?'gold':'alt');sfx('pick')});
+ $('ok').onclick=()=>{if(!S.intro&&!S.end)title();else closeModal()};
+}
+
+/* ---------- startskärm och meny ---------- */
+function title(){
+ const has=S.intro||S.dag>1;
+ modal(`<svg viewBox="0 0 300 150" style="width:100%;border-radius:16px;background:#efc9bb">${R(0,105,300,45,'#c48b5e')}${R(150,40,110,90,'#6b2d5c',30)}${person(205,95,2.4,'#3f6fa0','#d8d6d6',{bun:1,glass:1,mood:.9})}${catSVG(95,120,1.6,false)}${[[40,40],[70,22],[255,28],[30,85]].map(([x,y])=>Ci(x,y,9,'#e2a83a')+`<text x="${x}" y="${y+4}" text-anchor="middle" font-size="9" font-weight="800" fill="#2d1b28" font-family="Nunito">$</text>`).join('')}</svg>
+ <h2 style="font-size:40px;margin-top:10px">Granny’s Will</h2><p>Granny has $85,000 in the bank. The whole family wants it. But you love Granny – for real. Take care of her, win her trust, and maybe the inheritance will be yours. But <b>Granny isn’t stupid</b>. She notices who’s there for her, and who’s there for the money. And she’s hiding a secret nobody in the family knows about…</p>
+ <div class="row">${has?'<button id="cont">Continue – day '+S.dag+'</button>':''}<button id="new" class="${has?'alt':''}">New game</button></div><div class="row"><button id="ang" class="hit">Blow off steam – just hit</button><button id="tnm" class="alt">Rename the family</button></div>`);$('ang').onclick=()=>angan();$('tnm').onclick=()=>{nameMenu();$('nback').onclick=title;$('nsave').addEventListener('click',()=>setTimeout(title,0));$('nreset').addEventListener('click',()=>setTimeout(title,0))};
+ if(has)$('cont').onclick=()=>{closeModal();if(!S.intro)intro()};
+ $('new').onclick=()=>{S=fresh();closeModal();film('intro',{},intro)};
+}
+function menu(){
+ modal(`<h2>Menu</h2><div class="shop"><button id="m1">Keep playing</button><button id="m2" class="alt">Sound: ${snd?'on':'off'}</button><button id="m6" class="alt">Relaxed mode: ${S.calm?'on':'off'}</button><button id="m5" class="gold">Film archive</button><button id="m7" class="gold">Rename the family</button><button id="m3" class="alt">How to play</button><button id="m4" class="hit">Start over from day 1</button></div>`);
+ $('m1').onclick=closeModal;$('m7').onclick=nameMenu;$('m5').onclick=archive;$('m2').onclick=()=>{snd=!snd;sfx('pick');menu()};$('m6').onclick=()=>{S.calm=S.calm?0:1;save();menu()};
+ $('m3').onclick=()=>{modal(`<h2>How to play</h2><div class="gl"><p><b>Rooms:</b> switch rooms with the buttons below the picture. Red dot = something needs doing.</p><p><b>Things:</b> tap Granny, Mittens, cupboards and relatives. Time stands still while the menu is open.</p><p><b>Suspicion:</b> Granny notices if you snoop in her cupboards, pocket money or talk about the inheritance. High suspicion shrinks your share of the will – or wipes it out.</p><p><b>Relatives:</b> box them or chase them out before they con Granny out of her money.</p><p><b>Goal:</b> every day has its own goals. Completed goals give $30 to spend in the shop.</p></div><div class="row"><button id="ok">Back</button></div>`);$('ok').onclick=menu};
+ $('m4').onclick=()=>{modal(`<h2>Start over?</h2><p>Everything you’ve done will be lost.</p><div class="row"><button id="y" class="hit">Yes, start over</button><button id="n" class="alt">No</button></div>`);$('y').onclick=()=>{S=fresh();closeModal();intro()};$('n').onclick=menu};
+}
+$('menuBtn').onclick=()=>menu();
+
+/* ---------- advokat och börs ---------- */
+function pay(n){if(S.kr<n){sfx('bad');return false}S.kr-=n;S.lawCost=(S.lawCost||0)+n;sfx('coin');return true}
+function lawyer(){
+ const gun=S.kin.find(k=>k.blank),dol=S.kin.find(k=>k.id==='dolores');
+ const SV=[
+  ['rad','General advice',1500,'A short call. Vivian talks fast.',true,()=>rnd(['Granny can change her will whenever she likes. Be nice to her. That’ll be $150.','A child always has a right to their legal share. Grandchildren don’t. Think about it. $150, please.','Keep all receipts. And stop spitting on relatives, that’s assault. Invoice to follow.'])],
+  ['blank','Void Gloria’s form',2500,'Gloria’s papers become worthless instantly.',!!gun,()=>{gun.blank=false;S.c.blank=1;return'The form has no witnesses. Legally it’s a napkin. Gloria is crying in the hallway.'}],
+  ['dna','Check Dolores’s DNA test',3000,'Reveals whether Dolores is really family.',!!dol&&!S.fakeOut,()=>{S.kin=S.kin.filter(k=>k!==dol);S.fakeOut=1;S.c.fake=1;qf=['dolores',{}];S.fort=cl(S.fort+4);S.miss=cl(S.miss-5);return'Dolores’s real name is Doris and she’s from New Jersey. The DNA test was a saliva sample from a dachshund. She’s out of the house.'}],
+  ['coin','Cancel the BradCoin purchase',2500,'Granny gets back what she paid.',S.mp.krypto>0,()=>{S.formo+=S.coinPaid;S.mp.krypto=0;S.coinPaid=0;S.miss=cl(S.miss-8);S.fort=cl(S.fort+3);return'The purchase was an illegal pyramid scheme. The money is back in Granny’s account. Brad calls his mother.'}],
+  ['law','Testamentsbevakning',6000,'Protects your share when the family contests the will.',!S.law,()=>{S.law=1;return'I’ll watch over the will. If Roger so much as coughs in court, I’ll sue him. $600. Worth every penny.'}]];
+ modal(`<svg viewBox="-30 -40 60 60" width="80" height="80" aria-hidden="true">${person(0,0,1.6,'#2d1b28','#1e1e24',{mood:.5})}</svg><h2>Lawyer Vivian Hart</h2><p style="font-size:14px">Hard &amp; Pricey Law Firm. “Every quarter hour started is billed. Including this one.”</p><p>You have <b>${fmt(S.kr)}</b>.</p><div class="shop">${SV.filter(s=>s[4]).map(s=>`<div class="item"><div><b>${s[1]} · ${fmt(s[2])}</b><span>${s[3]}</span></div><button data-l="${s[0]}" ${S.kr<s[2]?'disabled':''}>Buy</button></div>`).join('')}</div><div class="row"><button id="ok" class="alt">Hang up</button></div>`);
+ $('box').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const s=SV.find(x=>x[0]===b.dataset.l);if(!pay(s[2]))return;const r=s[5]();spend(15);modal(`<h2>Vivian Hart</h2><p style="font-size:18px">”${r}”</p><p style="font-size:14px">Lawyer fees so far: <b>${fmt(S.lawCost)}</b></p><div class="row"><button id="ok">Hang up</button></div>`);$('ok').onclick=closeModal});
+ $('ok').onclick=closeModal;
+}
+function bors(){
+ const row=k=>{const ch=S.prev[k]?((S.px[k]/S.prev[k]-1)*100):0;return`<div class="item"><div><b>${STOCK[k]} · ${'$'+(S.px[k]/10).toFixed(2)}</b><span style="color:${ch<0?'#c8372d':'#4f86b8'}">${ch>=0?'+':''}${ch.toFixed(1)} % since yesterday</span><span>Granny: ${S.mp[k]||0}  · You: ${S.yp[k]||0} st</span></div><div style="display:grid;gap:6px"><button data-b="${k}" ${S.kr<S.px[k]*10?'disabled':''}>Buy 10</button><button class="alt" data-s="${k}" ${(S.yp[k]||0)<1?'disabled':''}>Sell all</button></div></div>`};
+ modal(`<h2>Stocks</h2><p style="font-size:14px">Prices change every night. Granny’s stocks: <b>${fmt(total()-S.formo)}</b> · bank: <b>${fmt(S.formo)}</b></p><p>Your money: <b>${fmt(S.kr)}</b> · your stocks: <b>${fmt(ytot())}</b></p><div class="shop">${Object.keys(STOCK).map(row).join('')}</div><div class="row"><button id="ok" class="alt">Close</button></div>`);
+ $('box').querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const k=b.dataset.b,c=S.px[k]*10;if(S.kr<c)return;S.kr-=c;S.yp[k]=(S.yp[k]||0)+10;sfx('coin');bors()});
+ $('box').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;S.kr+=Math.round(S.yp[k]*S.px[k]);S.yp[k]=0;sfx('coin');bors()});
+ $('ok').onclick=closeModal;
+}
+$('borsBtn').onclick=()=>{if(!S.end)bors()};
+
+/* ---------- händelser, önskningar och bingo ---------- */
+const WISH={dans:'Granny wants to dance the foxtrot – tap Granny',kottbullar:'Granny wants real meatballs – cook them on the stove',semla:'Granny is craving cream buns – bake them on the stove',blommor:'Granny wants flowers – buy them in the Shop',promenad:'Granny wants to go for a walk – the front door in the hallway',bingo:'Granny wants to play Bingo Night – the sofa',album:'Granny wants to look at the photo album – the bookshelf'};
+function doWish(id){if(S.wish===id&&!S.wishDone){S.wishDone=1;S.fort=cl(S.fort+6);S.kr+=200;sfx('win');setTimeout(()=>notify('Granny’s wish fulfilled!','Trust +6 and $20.'),300)}}
+const EVT=[
+ {id:'bedrag',c:()=>S.dag>=2,t:'A suspicious phone call',q:'The phone rings. “Hi Granny, it’s me! I lost my phone and need $2,000 on Venmo, NOW!” Granny looks at you, puzzled. That’s not your voice.',o:[
+  ['Take the phone: “Who is this, really?”',()=>{S.fort=cl(S.fort+6);S.miss=cl(S.miss-5);return'The scammer hangs up. Granny: “Thanks, I was almost on my way to the bank.”'}],
+  ['Let Granny handle it herself',()=>{if(Math.random()<.5){S.formo-=20000;S.glad=cl(S.glad-10);return'Granny sent $2,000 to a stranger. Ouch.'}return'Granny: “I don’t even have Venmo. Hah!” She hangs up.'}],
+  ['Scam the scammer back',()=>{S.glad=cl(S.glad+15);return'You make him sing “Baa, Baa, Black Sheep” first. He does. Then he hangs up. Granny cries with laughter.'}]]},
+ {id:'hemtjanst',c:()=>true,t:'Home-care Harry',q:'Harry from home care is two hours late and mostly wants coffee and to talk about his boat.',o:[
+  ['Offer coffee anyway',()=>{S.glad=cl(S.glad+8);return'Harry talks about his boat for 45 minutes. Granny falls happily asleep.'}],
+  ['Ask him to clean the bathroom',()=>{S.stad=cl(S.stad+30);return'Harry sighs but scrubs. It actually turns out sparkling.'}],
+  ['Complain to the city',()=>{S.fort=cl(S.fort+3);return'The city promises to do better. Granny: “Finally someone who speaks up.”'}]]},
+ {id:'granne',c:()=>S.dag>=3,t:'Neighbor Gertrude',q:'Gertrude from next door knocks: “I saw Roger sneaking on the stairs last night. With a tape measure!”',o:[
+  ['Invite her for coffee',()=>{S.glad=cl(S.glad+10);return'Gertrude and Granny gossip for an hour. Best moment of the whole week.'}],
+  ['Ask what else she has seen',()=>{S.fort=cl(S.fort+3);return'Roger has measured the living room. Apparently he plans to sell the apartment. Good to know.'}],
+  ['Close the door',()=>{S.glad=cl(S.glad-3);return'Gertrude mutters something about “young people”.'}]]},
+ {id:'strom',c:()=>true,t:'Power outage!',q:'Something went bang and everything went dark. The fridge goes quiet and the TV dies in the middle of Bingo Night.',o:[
+  ['Light candles and tell ghost stories',()=>{S.glad=cl(S.glad+15);S.miss=cl(S.miss-3);return'Granny tells the story of the ghost in the barn in 1958. You’ll never sleep again.'}],
+  ['Grill hot dogs on the balcony',()=>{S.mat=cl(S.mat+30);S.glad=cl(S.glad+8);return'The neighbors are jealous. Granny eats three.'}],
+  ['Call the power company',()=>{S.kr=Math.max(0,S.kr-200);return'40 minutes on hold. The power comes back on its own.'}]]},
+ {id:'skatt',c:()=>S.dag>=2,t:'Letter from the IRS',q:'Granny owes $340 in back taxes. She looks worried.',o:[
+  ['Pay with your own money',()=>{if(S.kr<3400)return'You can’t afford it. Granny pats your cheek: “It’s the thought that counts.”';S.kr-=3400;S.fort=cl(S.fort+10);S.miss=cl(S.miss-10);return'Granny gets all teary-eyed. “I’ll never forget that.”'}],
+  ['Help her pay from her account',()=>{S.formo-=3400;S.fort=cl(S.fort+2);return'Done in five minutes. Granny: “You’re better with computers than Brad.”'}],
+  ['Throw away the letter',()=>{S.miss=cl(S.miss+8);return'Granny finds the letter in the trash. “Why are you hiding my letters?”'}]]},
+ {id:'system',c:()=>true,t:'Granny’s errand',q:'Granny wants to go to the liquor store and buy some “medicinal” sherry.',o:[
+  ['Come along',()=>{S.glad=cl(S.glad+12);S.halsa=cl(S.halsa-3);return'She buys two bottles. “One for my health and one for my mood.”'}],
+  ['Buy alcohol-free on the sly',()=>{S.glad=cl(S.glad-2);S.halsa=cl(S.halsa+3);return'Granny takes a sip. “FAKE sherry!” But she drinks it anyway.'}],
+  ['Say no',()=>{S.glad=cl(S.glad-6);return'Granny sulks for the rest of the morning.'}]]},
+ {id:'fullmakt',c:()=>S.dag>=3,t:'Flowers from Roger',q:'Roger sent flowers – and a form: “Power of attorney for banking. Just sign here, Granny!”',o:[
+  ['Tear up the form, keep the flowers',()=>{S.fort=cl(S.fort+4);S.glad=cl(S.glad+5);return'Granny: “Nice flowers anyway. Ugly form.”'}],
+  ['Let Granny read it herself',()=>{if(Math.random()<.5){S.formo-=50000;return'Granny signed. Roger withdrew $5,000 that same afternoon.'}return'Granny: “Power of attorney? I’m not senile, Roger!” She throws it away.'}],
+  ['Send it to the lawyer ($150)',()=>{if(!pay(1500))return'You can’t afford the lawyer. Granny tears up the form herself.';S.fort=cl(S.fort+6);return'Vivian Hart sends Roger a very angry letter. He doesn’t reply for a week.'}]]},
+ {id:'mus',c:()=>!S.catLost,t:'Mittens’ present',q:'Mittens caught a mouse and put it in Granny’s slipper.',o:[
+  ['Let the mouse out in the garden',()=>{S.katGlad=cl(S.katGlad-10);S.glad=cl(S.glad+3);return'The mouse runs off. Mittens looks offended.'}],
+  ['Praise Mittens',()=>{S.katGlad=cl(S.katGlad+20);S.glad=cl(S.glad-5);return'Mittens purrs. Granny screams. The slipper goes in the trash.'}],
+  ['Name the mouse',()=>{S.glad=cl(S.glad+10);return'Granny names it Roger. “Small, gray and always hunting for something.”'}]]},
+ {id:'mossen',c:()=>true,t:'Mice in the pantry!',q:'Granny screams from the kitchen: “There are mice in the pantry! They’re heading for the herring!”',o:[
+  ['Catch the mice yourself!',()=>{nextGame=()=>moss();return'You roll up your sleeves. Here we go!'}],
+  ['Let Mittens handle it',()=>{S.katGlad=cl(S.katGlad+10);S.stad=cl(S.stad-10);return'Mittens catches one and puts it in Granny’s bed. Thanks, Mittens.'}],
+  ['Call the pest control ($80)',()=>{if(S.kr<800)return'You can’t afford it. The mice eat the herring.';S.kr-=800;S.stad=cl(S.stad+10);return'Two men in overalls arrive. Granny serves them coffee for two hours.'}]]},
+ {id:'kirby',c:()=>true,t:'The vacuum salesman',q:'A salesman stands at the door with a vacuum cleaner for $2,900. “It sucks up everything, ma’am!”',o:[
+  ['Let Granny negotiate',()=>{S.glad=cl(S.glad+10);return'She haggles the price down to a cookie and a hug. The salesman leaves confused.'}],
+  ['Chase him away',()=>{S.fort=cl(S.fort+1);return'He runs. Granny: “Good, he had ugly shoes.”'}],
+  ['Tell on Roger',()=>{S.glad=cl(S.glad+6);return'The salesman goes straight to Roger’s address. Granny giggles.'}]]}
+];
+let cq=null,nextGame=null;
+function maybeCard(m){if(S.dag<1||S.min<600||S.min>1140||(S.evc||0)>=2||S.kin.length||S.catLost||Math.random()>=.004*m)return;const c=EVT.filter(e=>!(S.seenEv||[]).includes(e.id)&&e.c());if(!c.length)return;const e=rnd(c);S.evc=(S.evc||0)+1;S.seenEv=[...(S.seenEv||[]),e.id];if(busy)cq=e.id;else showCard(e.id)}
+function showCard(id){
+ const e=EVT.find(x=>x.id===id);sfx('bell');
+ modal(`<h2>${e.t}</h2><p style="font-size:17px">${e.q}</p><div class="shop">${e.o.map((o,i)=>`<button class="alt" data-e="${i}" style="text-align:start">${o[0]}</button>`).join('')}</div>`);
+ $('box').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const b4={glad:S.glad,miss:S.miss,fort:S.fort,kr:S.kr};const r=e.o[+b.dataset.e][1]();spend(20);
+  const d=[['Happiness','glad'],['Suspicion','miss'],['Trust','fort'],['Money','kr']].map(([l,k])=>{const v=Math.round(S[k]-b4[k]);return v?`<span style="color:${(k==='miss')===(v>0)?'#c8372d':'#4f86b8'}">${l} ${v>0?'+':''}${v}</span>`:''}).filter(Boolean).join(' · ');
+  modal(`<h2>${e.t}</h2><p style="font-size:17px">${r}</p><p style="font-size:14px"><b>${d}</b></p><div class="row"><button id="ok">Continue</button></div>`);$('ok').onclick=()=>{if(nextGame){const f=nextGame;nextGame=null;f()}else closeModal()}});
+}
+function bingo(pr){
+ const all=[...Array(30)].map((_,i)=>i+1).sort(()=>Math.random()-.5),card=all.slice(0,9),pool=[...Array(30)].map((_,i)=>i+1).sort(()=>Math.random()-.5);
+ let drawn=[],marked=new Set,iv,done=false,k=0;
+ modal(`<h2>Bingo Night!</h2><p style="font-size:14px">Tap your card when the number is drawn. Three in a row wins!</p><div class="big" id="bn">–</div><div id="bg" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:280px;margin:0 auto">${card.map(n=>`<button class="alt" data-n="${n}" style="min-height:64px;font-size:22px">${n}</button>`).join('')}</div><p id="bm" style="min-height:44px;font-weight:800">Granny: “Hush now, it’s starting!”</p>`);
+ const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+ const fin=win=>{done=true;clearInterval(iv);if(!pr){S.glad=cl(S.glad+(win?25:10));spend(30);doWish('bingo');if(win)S.kr+=500}if(win)sfx('win');
+  modal(`<h2>${win?'BINGO!':'No win'}</h2><p>${win?'Granny jumps off the sofa (almost). You win $50 and a bag of cheese puffs!':'Granny: “It’s rigged! It always has been.” But she had fun.'}</p><div class="row"><button id="ok">Back</button></div>`);$('ok').onclick=closeModal};
+ $('bg').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(done)return;const n=+b.dataset.n;if(drawn.includes(n)){marked.add(n);b.className='gold';sfx('coin');if(lines.some(l=>l.every(i=>marked.has(card[i]))))setTimeout(()=>fin(true),400)}else{$('bm').textContent='Granny: “That number hasn’t come up, dear!”';sfx('bad')}});
+ iv=setInterval(()=>{if(done)return;if(k>=18)return fin(false);const n=pool[k++];drawn.push(n);if($('bn'))$('bn').textContent=n;sfx('pick');if(card.includes(n)&&$('bm'))$('bm').textContent=rnd(['Granny: “We’ve got THAT one!”','Granny: “Tap, tap!”','Granny: “There! There!”'])},1400);
+}
+
+function bigHead(c,x,y,k,col,hits,ko,t){
+ c.save();c.translate(x,y);
+ c.fillStyle=col;c.beginPath();c.ellipse(0,26*k,20*k,10*k,0,0,7);c.fill();
+ c.fillStyle='#e3ae8c';c.beginPath();c.arc(-14*k,0,3*k,0,7);c.arc(14*k,0,3*k,0,7);c.fill();
+ c.fillStyle='#f1c7a5';c.beginPath();c.arc(0,0,14*k,0,7);c.fill();
+ c.fillStyle='#4a3428';c.beginPath();c.arc(0,-2*k,14.6*k,Math.PI*1.02,-0.02);c.quadraticCurveTo(0,-9*k,-14.6*k,-2*k);c.fill();
+ const sw=Math.min(1,t*4);
+ c.fillStyle='#3b2a4a';c.beginPath();c.ellipse(-5*k,0,5.6*k*sw,5*k*sw,0,0,7);c.fill();
+ c.fillStyle='#6d4a8a';c.beginPath();c.ellipse(-5*k,0,3.6*k*sw,3.2*k*sw,0,0,7);c.fill();
+ c.strokeStyle='#2d1b28';c.lineWidth=1.4*k;c.fillStyle='#2d1b28';
+ if(ko){c.beginPath();c.moveTo(-8*k,-3*k);c.lineTo(-2*k,3*k);c.moveTo(-2*k,-3*k);c.lineTo(-8*k,3*k);c.moveTo(2*k,-3*k);c.lineTo(8*k,3*k);c.moveTo(8*k,-3*k);c.lineTo(2*k,3*k);c.stroke()}
+ else{c.beginPath();c.arc(-5*k,0,.9*k,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(5*k,0,2.6*k,0,7);c.fill();c.fillStyle='#2d1b28';c.beginPath();c.arc(5.6*k,.4*k,1.3*k,0,7);c.fill()}
+ c.fillStyle='#e3a98a';c.beginPath();c.ellipse(0,3.5*k,1.8*k,1.4*k,0,0,7);c.fill();
+ c.fillStyle='#7a3b3b';c.beginPath();c.ellipse(0,8.6*k,4.6*k,3.4*k,0,0,7);c.fill();
+ c.fillStyle='#fff';const gap=Math.min(3,hits+1);for(let i=0;i<5;i++){if(i>=1&&i<1+gap)continue;c.fillRect((-4+i*1.7)*k,6*k,1.4*k,1.8*k)}
+ if(hits>=2){c.fillStyle='#fff';c.fillRect(4*k,-11*k,9*k,3*k);c.fillRect(7*k,-14*k,3*k,9*k)}
+ for(let i=0;i<4;i++){const a=t*5+i*1.57;c.fillStyle='#e2a83a';c.beginPath();c.arc(Math.cos(a)*18*k,-14*k+Math.sin(a)*4*k,1.6*k,0,7);c.fill()}
+ c.restore();
+}
+const toothPath=(c,x,y,a,k)=>{c.save();c.translate(x,y);c.rotate(a);c.fillStyle='#fff';c.strokeStyle='#cfc6b8';c.lineWidth=.8;c.beginPath();c.moveTo(-3*k,-3*k);c.lineTo(3*k,-3*k);c.lineTo(2.4*k,2*k);c.lineTo(1*k,4*k);c.lineTo(0,1.5*k);c.lineTo(-1*k,4*k);c.lineTo(-2.4*k,2*k);c.closePath();c.fill();c.stroke();c.restore()};
+/* ---------- toffelkastning ---------- */
+const IT={vas:[22,34],tarta:[46,16],flaska:[14,36],skinka:[42,22],kanna:[24,28],ljus:[10,34],tallrik:[34,10],jansson:[40,14],glas:[14,18]};
+const TLEV=[null,
+ {n:'Level 1: Sunday Dinner',t:4,seats:[['roger',360]],items:[['vas',300]]},
+ {n:'Level 2: Coffee with Roger and Brad',t:5,seats:[['roger',320],['bengt',420]],items:[['kanna',280],['tarta',372],['tarta',372],['glas',452]]},
+ {n:'Level 3: Gloria’s Cake',t:5,seats:[['gunilla',390],['sten',455]],items:[['tarta',310],['tarta',310],['tarta',310],['tarta',310],['ljus',310],['vas',350]]},
+ {n:'Level 4: Christmas Dinner',t:6,seats:[['roger',285],['gunilla',345],['sten',405],['bengt',460]],items:[['skinka',255],['ljus',318],['jansson',378],['flaska',378],['ljus',436],['glas',470]]},
+ {n:'Level 5: The Crayfish Party',t:5,wind:-130,seats:[['bengt',335],['chip',445]],items:[['flaska',282],['flaska',298],['tallrik',392],['tallrik',392],['tallrik',392],['tallrik',392],['glas',420]]},
+ {n:'Level 6: The Wedding Dinner',t:6,wind:90,seats:[['dolores',300],['chip',385],['roger',458]],items:[['ljus',255],['tarta',342],['tarta',342],['tarta',342],['ljus',342],['vas',425]]},
+ {n:'Level 7: The whole family for dinner',t:8,wind:'r',seats:[['chip',240],['gunilla',285],['roger',330],['sten',375],['bengt',420],['dolores',462]],items:[['skinka',262],['ljus',308],['tarta',352],['tarta',352],['flaska',398],['jansson',442],['ljus',442]]}];
+function drawItem(c,k,w,hh){const x=-w/2,y=-hh/2;
+ if(k==='vas'){c.fillStyle='#4f86b8';c.beginPath();c.ellipse(0,y+hh*.62,w/2,hh*.38,0,0,7);c.fill();c.fillRect(-4,y+4,8,hh*.3);c.fillStyle='#5f9e5b';c.fillRect(-1,y-8,2,12);for(const[a,b2,col]of[[-6,-12,'#d9467a'],[5,-14,'#ffd34d'],[0,-18,'#f08bb0']]){c.fillStyle=col;c.beginPath();c.arc(a,y+b2+6,4,0,7);c.fill()}}
+ else if(k==='tarta'){c.fillStyle='#f6c1d6';c.fillRect(x,y,w,hh);c.fillStyle='#fff';c.fillRect(x,y,w,4);for(let i=x+4;i<x+w;i+=9){c.beginPath();c.arc(i,y+4,3,0,Math.PI);c.fill()}c.fillStyle='#d9467a';c.beginPath();c.arc(0,y-2,3,0,7);c.fill()}
+ else if(k==='flaska'){c.fillStyle='#5e3622';c.fillRect(x,y+hh*.35,w,hh*.65);c.fillRect(-2.5,y,5,hh*.4);c.fillStyle='#f6efe0';c.fillRect(x+1,y+hh*.55,w-2,hh*.2)}
+ else if(k==='skinka'){c.fillStyle='#f08b8b';c.beginPath();c.ellipse(0,2,w/2,hh/2,0,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.ellipse(-2,-1,w/2-6,hh/2-6,0,0,7);c.fill();c.fillStyle='#e9a1a1';c.beginPath();c.ellipse(-2,1,w/2-9,hh/2-8,0,0,7);c.fill();c.fillStyle='#e2a83a';c.beginPath();c.arc(8,-4,2,0,7);c.arc(-10,0,2,0,7);c.fill()}
+ else if(k==='kanna'){c.fillStyle='#fff';c.fillRect(x+2,y+4,w-4,hh-4);c.beginPath();c.moveTo(x+w-2,y+8);c.lineTo(x+w+6,y+4);c.lineTo(x+w-2,y+14);c.fill();c.fillStyle='#4f86b8';c.fillRect(x+2,y+hh*.5,w-4,3);c.fillStyle='#ddd';c.fillRect(x+4,y,w-8,5)}
+ else if(k==='ljus'){c.fillStyle='#b98b2a';c.fillRect(-5,y+hh-6,10,6);c.fillRect(-1.5,y+hh*.45,3,hh*.5);c.fillStyle='#fff';c.fillRect(-3,y,6,hh*.48);c.fillStyle='#ffb347';c.beginPath();c.ellipse(0,y-4,2.5,4.5,0,0,7);c.fill();c.fillStyle='#fff6c8';c.beginPath();c.ellipse(0,y-3,1.2,2.4,0,0,7);c.fill()}
+ else if(k==='tallrik'){c.fillStyle='#fff';c.beginPath();c.ellipse(0,0,w/2,hh/2,0,0,7);c.fill();c.strokeStyle='#4f86b8';c.lineWidth=1.5;c.beginPath();c.ellipse(0,0,w/2-4,hh/2-2,0,0,7);c.stroke()}
+ else if(k==='jansson'){c.fillStyle='#fff';c.beginPath();c.ellipse(0,1,w/2,hh/2,0,0,7);c.fill();c.fillStyle='#e2a83a';c.beginPath();c.ellipse(0,-1,w/2-5,hh/2-4,0,0,7);c.fill();c.fillStyle='#c48b2a';for(const a of[-8,0,8]){c.fillRect(a-3,-3,6,1.5)}}
+ else if(k==='glas'){c.fillStyle='#dff1fa99';c.fillRect(x,y,w,hh*.6);c.fillStyle='#8c1f3a';c.fillRect(x+1,y+hh*.25,w-2,hh*.35);c.fillStyle='#ccc';c.fillRect(-1,y+hh*.6,2,hh*.35);c.fillRect(-5,y+hh-2,10,2)}
+}
+const HP=(x,y,h=56)=>({k:'post',x,y:y-h,w:12,h});const HB=(x,y,w)=>({k:'plank',x,y:y-10,w,h:10});const HR=(x,y,w)=>({k:'tak',x,y:y-28,w,h:28});const HG=(x,y,h=40)=>({k:'glas',x,y:y-h,w:6,h});
+const HLEV=[null,
+ {n:'House 1: Roger’s Allotment Shed',t:3,blocks:[HP(330,300),HP(430,300),HG(382,300),HB(326,244,120),HR(326,234,120)],people:[['roger',360,300]]},
+ {n:'House 2: Brad’s two-story house',t:4,blocks:[HP(310,300),HP(420,300),HB(306,244,128),HP(316,234),HP(412,234),HB(306,178,128),HR(306,168,128)],people:[['bengt',350,300],['gunilla',370,234]]},
+ {n:'House 3: Stan’s Stone House',t:4,blocks:[HP(300,300),HP(345,300),HP(390,300),HP(435,300),HB(296,244,155),HP(320,234),HP(410,234),HB(316,178,110),HR(316,168,110)],people:[['sten',322,300],['roger',412,300],['bengt',366,234]]},
+ {n:'House 4: Chip’s Summer Villa',t:5,blocks:[HP(270,300),HP(350,300),HB(266,244,96),HR(266,234,96),HP(380,300),HP(460,300),HB(376,244,96),HP(386,234),HP(450,234),HB(376,178,96),HR(376,168,96)],people:[['chip',310,300],['dolores',420,300],['bengt',418,234]]},
+ {n:'House 5: The Family Townhouse',t:6,blocks:[HP(240,300),HP(300,300),HB(236,244,76),HR(236,234,76),HP(320,300),HP(380,300),HB(316,244,76),HP(326,234),HP(370,234),HB(316,178,76),HR(316,168,76),HP(400,300),HP(460,300),HB(396,244,76),HR(396,234,76)],people:[['roger',270,300],['gunilla',350,300],['sten',348,234],['bengt',430,300],['chip',430,234]]}];
+const HS=(x,y,w,h=10)=>({k:'stal',x,y:y-h,w,h,fx:1});const HT=(x,w=70)=>({k:'tramp',x,y:G0-16,w,h:16,fx:1});const HPo=(x,w)=>({k:'pool',x,y:G0-10,w,h:10,fx:1});const HTo=x=>({k:'tomte',x:x-8,y:G0-26,w:16,h:26});const G0=300;
+HLEV.push(
+ {n:'House 6: Brad Goes Jogging',ammo:{vanlig:3,studs:1},blocks:[HP(360,300),HP(450,300),HB(356,244,110),HR(356,234,110)],people:[['bengt',260,300,[40,1.6]],['roger',405,300]]},
+ {n:'House 7: The Steel Bunker',ammo:{vanlig:2,studs:3},blocks:[HP(340,300),HP(450,300),HS(330,244,134,12),HS(330,232,134,8)],people:[['sten',395,300]],tip:'The roof is steel. Bounce a bouncy grenade in from the side!'},
+ {n:'House 8: The Pool Party',ammo:{vanlig:3,studs:1,mega:1},blocks:[HPo(230,120),HP(380,300),HP(460,300),HB(376,244,96),HR(376,234,96)],people:[['chip',300,300,[25,1.1]],['dolores',420,300]],tip:'Grenades that land in the pool just go plop.'},
+ {n:'House 9: The Trampoline',ammo:{vanlig:3,studs:1},blocks:[HT(250,80),HS(340,300,20,90),HP(400,300),HP(450,300),HB(396,244,66),HP(400,234),HP(450,234),HB(396,178,66),HP(405,168,40),HB(396,128,66)],people:[['gunilla',425,128],['roger',425,234]],tip:'A steel wall protects the house. Bounce over it with the trampoline!'},
+ {n:'House 10: The Gnome Garden',ammo:{vanlig:4,studs:1},wind:60,blocks:[HTo(240),HTo(262),HTo(284),HTo(306),HP(380,300),HP(460,300),HB(376,244,96),HP(386,234),HP(450,234),HB(376,178,96),HR(376,168,96)],people:[['roger',330,300,[18,2]],['bengt',418,300],['gunilla',418,234]]},
+ {n:'House 11: The Autumn Storm',ammo:{vanlig:4,studs:2},wind:-190,blocks:[HP(300,300),HP(370,300),HB(296,244,86),HR(296,234,86),HP(410,300),HP(470,300),HB(406,244,76),HP(416,234),HP(460,234),HB(406,178,76),HR(406,168,76)],people:[['sten',335,300],['bengt',440,300],['dolores',438,234]]},
+ {n:'House 12: Vanderholt Manor',ammo:{vanlig:4,studs:2,mega:2},wind:'r',blocks:[HPo(200,70),HT(285,50),HP(340,300),HP(400,300),HP(460,300),HB(336,244,140),HS(336,234,60,10),HP(350,224),HP(450,224),HB(336,168,140),HR(336,158,140)],people:[['chip',370,300],['dolores',430,300],['roger',380,224],['gunilla',430,224],['bengt',250,300,[30,1.4]]]}
+);
+function toffel(o){
+ const genP=()=>{const ids=['roger','bengt','gunilla','sten','dolores','chip'].sort(()=>Math.random()-.5),xs=[[270,360,450],[300,390,460],[260,340,430]][Math.floor(Math.random()*3)],kinds=Object.keys(IT),items=[];for(let i=0;i<4;i++)items.push([rnd(kinds),250+Math.floor(Math.random()*210)]);return{n:'Practice range – unlimited slippers',t:99,seats:xs.map((x,i)=>[ids[i],x]),items}};
+ const HU=!!o.hus;const lv0=HU?HLEV[o.hus]:o.practice?genP():o.kin?{n:o.kin.n+' at the dinner table',t:4,seats:[[o.kin.id,390]],items:[['vas',320],['ljus',440]]}:TLEV[o.level];
+ const lv=Object.assign({},lv0),WIND=lv.wind==='r'?Math.round((Math.random()*2-1)*120):(lv.wind||0);
+ const W=600,H=340,G=300,BW=48,BH=44,VX=14,VY=66,VW=462,VH=246,AX=86,AY=228,SHX=66,SHY=246,TY=236,g=900;let throwT=0,lastDir=[1,-.6];
+ const mkB=L=>{if(L.blocks)return L.blocks.map(q=>Object.assign({st:'s',vx:0,vy:0,a:0,va:0,life:2.5,hit:new Set(),fx:false},q));const a=[{fx:1,table:1,x:220,y:TY,w:270,h:12}];for(const[id,sx]of L.seats)a.push({fx:1,chair:1,x:sx-18,y:254,w:36,h:6});const its=[];for(const[k,x]of L.items){const[w,hh]=IT[k];let top=TY;for(const q of its)if(Math.min(q.x+q.w,x+w/2)-Math.max(q.x,x-w/2)>Math.min(w,q.w)/3)top=Math.min(top,q.y);its.push({k,x:x-w/2,y:top-hh,w,h:hh})}return a.concat(its).map(q=>Object.assign({st:'s',vx:0,vy:0,a:0,va:0,life:2.5,hit:new Set(),fx:false},q))};
+ const mkR=L=>L.people?L.people.map(([id,cx,y,mv])=>({mv,bx:cx,id,col:(KIN[id]||KIN.roger)[1],n:sN((KIN[id]||KIN.roger)[0]),x:cx,y,hits:0,ko:false,st:'s',vy:0,fy:0,say:'',sayT:0})):L.seats.map(([id,cx])=>({id,seat:true,col:(KIN[id]||KIN.roger)[1],n:sN((KIN[id]||KIN.roger)[0]),x:cx,y:254,hits:0,ko:false,st:'s',vy:0,fy:0,say:'',sayT:0}));
+ const HY=r=>r.seat?r.y-42:r.y-24;
+ const boxes=mkB(lv),rels=mkR(lv);let score=0,thrown=0,cu=null,teethTot=0;const gteeth=[];
+ const AM=HU?Object.assign({},lv.ammo||{vanlig:lv.t}):null;let cur='vanlig',splash=[];if(HU)lv.t=Object.values(AM).reduce((a,b2)=>a+b2,0);
+ let expl=[],left=lv.t,shot=null,drag=null,done=false,msgT=HU?'Swipe to throw the grenade. It goes off when it hits something!':'Swipe your finger in the direction you want to throw – longer swipe, harder throw!',raf,last=performance.now(),flash=0;
+ modal(`<h2>${HU?'Grenades on the family’s houses':'Slippers at the Dinner Table'}</h2><p style="font-size:14px;margin:2px 0">${lv.n}</p><div style="display:flex;justify-content:space-between;font-weight:800;font-size:15px"><span id="tl"></span><span id="tk"></span></div>${HU?`<div id="amb" style="display:flex;gap:6px;justify-content:center;margin-top:6px"></div>${lv.tip?`<p style="font-size:13px;margin:4px 0;opacity:.85">${lv.tip}</p>`:''}`:''}<canvas id="tc" style="width:100%;aspect-ratio:462/246;border-radius:14px;touch-action:none;display:block;margin-top:6px;background:#9fd3f0"></canvas><p id="tm" style="min-height:44px;font-weight:800;margin:6px 0">${msgT}</p><div class="row"><button id="tq" class="alt">Finish</button></div>`);
+ const cv=$('tc'),cx=cv.getContext('2d'),dpr=window.devicePixelRatio||1;
+ const size=()=>{const r=cv.getBoundingClientRect();cv.width=r.width*dpr;cv.height=r.height*dpr};size();
+ const msg=t=>{if($('tm'))$('tm').textContent=t};
+ const upd=()=>{if(!$('tl'))return;if(o.practice){$('tl').textContent='Thrown: '+thrown;$('tk').textContent='Hits: '+score;return}if(HU&&$('amb')){const NM={vanlig:'Normal',studs:'Bouncy',mega:'Mega'};$('amb').innerHTML=Object.keys(AM).map(k=>`<button data-am="${k}" class="${k===cur?'gold':'alt'}" ${AM[k]?'':'disabled'} style="min-height:38px;padding:4px 10px;font-size:13px">${NM[k]} ×${AM[k]}</button>`).join('');$('amb').querySelectorAll('[data-am]').forEach(x=>x.onclick=()=>{cur=x.dataset.am;upd()})}
+  $('tl').textContent=(HU?'Grenades left: ':'Slippers left: ')+'●'.repeat(left)+'○'.repeat(Math.max(0,lv.t-left));$('tk').textContent='Knocked out: '+rels.filter(r=>r.ko).length+' of '+rels.length};upd();
+ const P=e=>{const r=cv.getBoundingClientRect();return[VX+(e.clientX-r.left)*VW/r.width,VY+(e.clientY-r.top)*VH/r.height]};
+ const hitRel=(r,why)=>{if(r.ko)return;r.hits++;sfx('hit');flash=.15;const nt=1+Math.floor(Math.random()*3);teethTot+=nt;cu={r,t:0,ko:r.hits>=2,col:r.col,hits:r.hits,teeth:[...Array(nt)].map((_,i)=>({x:0,y:28,vx:(i%2?1:-1)*(40+Math.random()*90),vy:-(120+Math.random()*120),a:0,va:(Math.random()-.5)*20}))};for(let i=0;i<nt;i++)gteeth.push([r.x+(Math.random()-.5)*30,r.seat?TY-3:G-2,Math.random()*6]);if(r.hits>=2){r.ko=true;r.say='K.O.!';msg(r.n+' is knocked out! '+(rels.every(x=>x.ko)?'':'More left…'))}else{r.say=rnd(['OW! My eye!','Not the slipper!','Mommy!','Black eye!']);msg(r.n+' got a black eye'+(why?' from '+why:'')+'! One more hit and they’re down.')}r.sayT=1.4;if(o.practice)score++;upd();if(rels.every(x=>x.ko)){if(o.practice){msg('All down! New targets in a second…');setTimeout(()=>{if(done)return;const n=genP();boxes.splice(0,boxes.length,...mkB(n));rels.splice(0,rels.length,...mkR(n));msg('New targets! Keep throwing.')},1300)}else setTimeout(()=>fin(true),1100)}};
+ const boom=(x,y,Rr=78)=>{expl.push({x,y,t:0,R:Rr});flash=Rr>100?.4:.25;thump(70,22,.55,.95);crack(.45,700,.7,'lowpass');setTimeout(()=>cheer(.8,.04),200);for(const q of boxes){if(q.fx)continue;const cx2=q.x+q.w/2,cy2=q.y+q.h/2,dx=cx2-x,dy=cy2-y,d=Math.hypot(dx,dy)||1;if(d<Rr){q.st='y';const f=(1-d/Rr)*520+140;q.vx=dx/d*f;q.vy=dy/d*f-180;q.va=(Math.random()-.5)*14;q.life=2.2}}for(const r of rels){const d=Math.hypot(r.x-x,(r.y-24)-y);if(!r.ko&&d<Rr+12){r.soot=1;hitRel(r,'the grenade');if(!r.ko&&d<Rr*.55)hitRel(r)}}};
+ const supBox=b=>b.fx||b.y+b.h>=G-.5||boxes.some(q=>q!==b&&q.st==='s'&&Math.abs(q.y-(b.y+b.h))<1&&Math.min(q.x+q.w,b.x+b.w)-Math.max(q.x,b.x)>8);
+ const supRel=r=>r.y>=G-.5||boxes.some(q=>q.st==='s'&&Math.abs(q.y-r.y)<1&&r.x>q.x-6&&r.x<q.x+q.w+6);
+ const circRect=(x,y,rad,b)=>{const nx=Math.max(b.x,Math.min(x,b.x+b.w)),ny=Math.max(b.y,Math.min(y,b.y+b.h));return(x-nx)**2+(y-ny)**2<rad*rad};
+ cv.addEventListener('pointerdown',e=>{if(done||shot||left<=0)return;const p0=P(e);drag={s:p0,c:p0};try{cv.setPointerCapture(e.pointerId)}catch(x){}});
+ cv.addEventListener('pointermove',e=>{if(drag)drag.c=P(e)});
+ const vec=()=>{let dx=(drag.c[0]-drag.s[0])*1.25,dy=(drag.c[1]-drag.s[1])*1.25;const L=Math.hypot(dx,dy),m=Math.min(L,100)/(L||1);return[dx*m,dy*m,L]};
+ const release=()=>{if(!drag)return;const[dx,dy,L]=vec();drag=null;if(L<12)return;if(HU){if(!AM[cur]){const nx=Object.keys(AM).find(k=>AM[k]);if(!nx)return;cur=nx}AM[cur]--}lastDir=[dx/(Math.hypot(dx,dy)||1),dy/(Math.hypot(dx,dy)||1)];throwT=performance.now();shot={x:AX,y:AY,vx:dx*7.6,vy:dy*7.6,t:0,a:0,type:cur};if(HU&&!AM[cur]){const nx=Object.keys(AM).find(k=>AM[k]);if(nx)cur=nx}if(o.practice)thrown++;else left=HU?Object.values(AM).reduce((a,b2)=>a+b2,0):left-1;sfx('pick');upd()};
+ cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',()=>{drag=null});
+ function step(dt){
+  for(const b of boxes){
+   if(b.st==='s'&&!supBox(b)){b.st='f';b.vy=0}
+   if(b.st==='f'){const ob=b.y+b.h;b.vy+=g*dt;b.y+=b.vy*dt;const nb=b.y+b.h;let land=nb>=G?G:null;for(const q of boxes)if(q!==b&&q.st==='s'&&q.y>=ob-1&&q.y<=nb&&Math.min(q.x+q.w,b.x+b.w)-Math.max(q.x,b.x)>8)land=land===null?q.y:Math.min(land,q.y);if(land!==null){b.y=land-b.h;b.st='s';b.vy=0}}
+   if(b.st==='y'){b.vy+=g*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.va*dt;if(b.y+b.h>G){b.y=G-b.h;b.vy*=-.3;b.vx*=.6}b.life-=dt}
+   if(b.st!=='s'&&Math.hypot(b.vx,b.vy)>220)for(const r of rels)if(!r.ko&&!b.hit.has(r)&&circRect(r.x,HY(r),18,b)){b.hit.add(r);hitRel(r,{vas:'a vase',tarta:'the cake',flaska:'a bottle',skinka:'the Christmas ham',kanna:'the coffee pot',ljus:'a candlestick',tallrik:'a plate',jansson:'the potato casserole',glas:'a glass'}[b.k]||'something')}
+  }
+  for(let i=boxes.length-1;i>=0;i--)if(boxes[i].st==='y'&&boxes[i].life<=0)boxes.splice(i,1);
+  for(const r of rels){
+   if(r.st==='s'&&!supRel(r)){r.st='f';r.vy=0;r.fy=r.y}
+   if(r.st==='f'){const oy=r.y;r.vy+=g*dt;r.y+=r.vy*dt;let land=r.y>=G?G:null;for(const q of boxes)if(q.st==='s'&&q.y>=oy-1&&q.y<=r.y&&r.x>q.x-6&&r.x<q.x+q.w+6)land=land===null?q.y:Math.min(land,q.y);if(land!==null){r.y=land;r.st='s';if(land-r.fy>40)hitRel(r,'the fall')}}
+   r.sayT-=dt;}
+  for(const e of expl)e.t+=dt;expl=expl.filter(e=>e.t<.9);for(const q of splash)q.t+=dt;splash=splash.filter(q=>q.t<.8);for(const r of rels)if(r.mv&&!r.ko&&r.st==='s'&&r.y>=G-1)r.x=r.bx+Math.sin(performance.now()/1000*r.mv[1])*r.mv[0];{
+  }
+  if(shot&&HU){const s=shot;s.t+=dt;s.vy+=g*dt;s.vx+=WIND*dt;const ox=s.x,oy=s.y;s.x+=s.vx*dt;s.y+=s.vy*dt;s.a+=8*dt;let ex=false;
+   for(const b of boxes){if(b.st==='y'||!circRect(s.x,s.y,8,b))continue;
+    if(b.k==='pool'){splash.push({x:s.x,t:0});crack(.3,900,.45,'lowpass');msg('PLOP! The grenade fizzled out in the pool.');shot=null;break}
+    if(b.k==='tramp'&&oy<b.y){s.y=b.y-9;s.vy=-Math.abs(s.vy)*1.05-260;thump(220,120,.12,.4);continue}
+    if(s.type==='studs'){if(oy+8<=b.y||oy-8>=b.y+b.h){s.vy*=-.55;s.y=oy}else{s.vx*=-.55;s.x=ox}thump(400,250,.05,.2);continue}
+    ex=true;break}
+   if(!shot)return;
+   for(const r of rels)if(!r.ko&&Math.hypot(s.x-r.x,s.y-(r.y-24))<22)ex=true;
+   if(s.y>G-8){if(s.type==='studs'){s.y=G-8;s.vy*=-.5;s.vx*=.75}else ex=true}
+   if(s.type==='studs'&&s.t>2.4)ex=true;
+   if(s.t>5||s.x>VW+60||s.x<-40){shot=null}
+   else if(ex){boom(s.x,Math.min(s.y,G-6),s.type==='mega'?135:78);if(s.type==='mega')for(let q=0;q<2;q++)setTimeout(()=>thump(50,20,.6,.9),q*140);shot=null}
+   if(!shot&&!done&&!rels.every(r=>r.ko)&&left<=0)setTimeout(()=>{if(!done&&!shot&&!rels.every(r=>r.ko))fin(false)},1800)}
+  else if(shot){const s=shot;s.t+=dt;s.vy+=g*dt;s.vx+=WIND*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.a+=12*dt;
+   for(const b of boxes)if(b.fx&&!b.chair&&circRect(s.x,s.y,9,b)){s.vx*=.6;s.vy=Math.abs(s.vy)*-.3;s.y=b.y-10}else if((b.st==='s'||b.st==='f')&&circRect(s.x,s.y,9,b)){b.st='y';b.vx=s.vx*.7+(Math.random()-.5)*60;b.vy=-160+s.vy*.3;b.va=(Math.random()-.5)*8;s.vx*=.45;s.vy*=.5;sfx('pick')}
+   for(const r of rels)if(!r.ko&&Math.hypot(s.x-r.x,s.y-HY(r))<(r.seat?20:24)&&!s.hr){s.hr=1;hitRel(r);s.vx*=-.3}
+   if(s.y>G-9){s.y=G-9;s.vy*=-.35;s.vx*=.7}
+   if(s.x>VW+60||s.x<-60||s.t>5||(s.y>=G-10&&Math.hypot(s.vx,s.vy)<40)){shot=null;if(!done&&!rels.every(r=>r.ko)){if(left<=0)setTimeout(()=>{if(!rels.every(r=>r.ko))fin(false)},900);else if(!s.hr)msg(rnd(['Miss! Aim a bit higher.','Close! Try again.','Granny: “More power, dear!”']))}}}
+ }
+ function person2(r){const c=cx;const by=r.seat&&r.ko?TY+4:r.y;c.save();c.translate(r.x,by);if(r.ko){c.translate(0,-10);c.rotate(-Math.PI/2)}
+  c.fillStyle='#0003';c.beginPath();c.ellipse(0,0,18,4,0,0,7);c.fill();
+  c.fillStyle='#3b3b44';c.fillRect(-9,-6,7,6);c.fillRect(2,-6,7,6);c.fillStyle=r.col;c.beginPath();c.roundRect?c.roundRect(-15,-30,30,26,12):c.rect(-15,-30,30,26);c.fill();c.fillStyle='#00000022';c.fillRect(-21,-26,7,16);c.fillRect(14,-26,7,16);c.fillStyle=r.col;c.fillRect(-21,-27,7,16);c.fillRect(14,-27,7,16);c.fillStyle='#f1c7a5';c.beginPath();c.arc(-17.5,-9,3.5,0,7);c.arc(17.5,-9,3.5,0,7);c.fill();
+  c.fillStyle='#f1c7a5';c.beginPath();c.arc(0,-42,14,0,7);c.fill();
+  c.fillStyle='#4a3428';c.beginPath();c.arc(0,-44,14.5,Math.PI,0);c.fill();
+  if(r.soot){c.fillStyle='#2d2d33aa';c.beginPath();c.arc(0,-42,14,0,7);c.fill();c.fillStyle='#2d2d33';for(let i=-12;i<=12;i+=4){c.beginPath();c.moveTo(i,-55);c.lineTo(i+2,-64);c.lineTo(i+4,-55);c.fill()}}
+  if(r.hits>=1){c.fillStyle='#3b2a4a';c.beginPath();c.arc(-5,-41,5,0,7);c.fill();c.fillStyle='#5a3f6e';c.beginPath();c.arc(-5,-41,3,0,7);c.fill()}
+  c.strokeStyle='#2d1b28';c.lineWidth=2;c.fillStyle='#2d1b28';
+  if(r.ko){for(const ex of[-5,5]){c.beginPath();c.moveTo(ex-3,-44);c.lineTo(ex+3,-38);c.moveTo(ex+3,-44);c.lineTo(ex-3,-38);c.stroke()}}
+  else{if(r.hits<1){c.beginPath();c.arc(-5,-41,1.8,0,7);c.fill()}c.beginPath();c.arc(5,-41,1.8,0,7);c.fill();c.beginPath();c.arc(0,-34,3.5,r.hits?Math.PI+.3:.2,r.hits?-.3:Math.PI-.2);c.stroke()}
+  if(r.hits>=1&&!r.ko){c.fillStyle='#fff';c.fillRect(4,-52,10,4);c.fillRect(7,-55,4,10)}
+  c.restore();
+  if(r.ko){const t=performance.now()/300;for(let i=0;i<3;i++){c.fillStyle='#e2a83a';c.beginPath();c.arc(r.x-40+Math.cos(t+i*2.1)*14,by-20+Math.sin(t+i*2.1)*4,3.5,0,7);c.fill()}}
+  if(r.sayT>0&&r.say){c.font='800 15px Nunito,sans-serif';const w=c.measureText(r.say).width+14;c.fillStyle='#fff';c.fillRect(r.x-w/2,by-(r.ko?50:84),w,22);c.fillStyle='#c8372d';c.textAlign='center';c.fillText(r.say,r.x,by-(r.ko?34:68))}
+ }
+ function toff(x,y,a){const c=cx;c.save();c.translate(x,y);c.rotate(a);c.fillStyle='#d9467a';c.beginPath();c.ellipse(0,0,12,6,0,0,7);c.fill();c.fillStyle='#f6c1d6';c.beginPath();c.arc(-8,-3,4,0,7);c.fill();c.restore()}
+ function draw(){const c=cx,sc=cv.width/VW;c.setTransform(sc,0,0,sc,-VX*sc,-VY*sc);
+  const gren=(x,y,a)=>{c.save();c.translate(x,y);c.rotate(a);const ty=shot&&shot.x===x?shot.type:cur;c.fillStyle=ty==='studs'?'#2f5a88':ty==='mega'?'#8c1f3a':'#4d5a32';const ms=ty==='mega'?1.5:1;c.scale(ms,ms);c.beginPath();c.ellipse(0,0,8,10,0,0,7);c.fill();c.strokeStyle='#3a4425';c.lineWidth=1.5;c.beginPath();c.moveTo(-8,-3);c.lineTo(8,-3);c.moveTo(-8,3);c.lineTo(8,3);c.stroke();c.fillStyle='#9aa7b0';c.fillRect(-3,-14,6,5);c.fillRect(2,-14,8,3);c.fillStyle=Math.random()<.5?'#ffd34d':'#ff8a3a';c.beginPath();c.arc(10,-15,2.5,0,7);c.fill();c.restore()};
+  if(HU){const gr2=c.createLinearGradient(0,0,0,H);gr2.addColorStop(0,'#9fd3f0');gr2.addColorStop(1,'#e8f5fb');c.fillStyle=gr2;c.fillRect(0,0,W,H);c.fillStyle='#ffffffaa';for(const[x,y]of[[200,100],[330,90]]){c.beginPath();c.arc(x,y,16,0,7);c.arc(x+18,y-6,20,0,7);c.arc(x+38,y,15,0,7);c.fill()}c.fillStyle='#7fb069';c.fillRect(0,G,W,H-G);c.fillStyle='#6a9a58';c.fillRect(0,G,W,4);c.fillStyle='#f3e6da';for(let x=150;x<W;x+=14)c.fillRect(x,G-26,8,26);c.fillRect(150,G-20,W,4);c.fillStyle='#5f9e5b';for(const[x,r]of[[175,18],[205,14]]){c.beginPath();c.arc(x,G-r,r,0,7);c.fill()}c.save();c.translate(50,G);c.fillStyle='#0003';c.beginPath();c.ellipse(0,0,20,5,0,0,7);c.fill();c.fillStyle='#3b3b44';c.fillRect(-10,-24,8,24);c.fillRect(2,-24,8,24);c.fillStyle='#c8372d';c.beginPath();c.roundRect?c.roundRect(-16,-58,32,36,12):c.rect(-16,-58,32,36);c.fill();c.fillStyle='#f1c7a5';c.beginPath();c.arc(0,-72,15,0,7);c.fill();c.fillStyle='#5e3622';c.beginPath();c.arc(0,-74,15.5,Math.PI,0);c.fill();c.fillStyle='#2d1b28';c.beginPath();c.arc(5,-72,2,0,7);c.arc(11,-72,2,0,7);c.fill();c.restore();for(const r of rels)person2(r)}else{
+  c.fillStyle='#efc9bb';c.fillRect(0,0,W,H);c.fillStyle='#e3b0a1';for(let y=56;y<250;y+=26)for(let x=(y/26%2)*13;x<W;x+=26){c.beginPath();c.arc(x,y,2.2,0,7);c.fill()}
+  c.fillStyle='#d9a895';c.fillRect(0,252,W,48);c.fillStyle='#c48b7a';c.fillRect(0,250,W,4);
+  c.fillStyle='#fff6ea';c.fillRect(120,84,74,86);const sk=c.createLinearGradient(0,90,0,164);sk.addColorStop(0,'#9fd3f0');sk.addColorStop(1,'#dff1fa');c.fillStyle=sk;c.fillRect(126,90,62,74);c.fillStyle='#fff6ea';c.fillRect(155,90,4,74);c.fillRect(126,125,62,4);c.fillStyle='#b8476b';c.fillRect(110,80,14,96);c.fillRect(190,80,14,96);
+  c.fillStyle='#b98b2a';c.fillRect(296,78,76,56);c.fillStyle='#f6efe0';c.fillRect(301,83,66,46);c.fillStyle='#9fd3f0';c.fillRect(301,83,66,24);c.fillStyle='#7fb069';c.fillRect(301,107,66,22);c.fillStyle='#ffd34d';c.beginPath();c.arc(352,93,6,0,7);c.fill();
+  c.strokeStyle='#2d1b28';c.lineWidth=2;c.beginPath();c.moveTo(370,VY);c.lineTo(370,150);c.stroke();c.fillStyle='#b98b2a';c.fillRect(340,150,60,5);for(const x of[344,358,382,396]){c.fillStyle='#fff';c.fillRect(x-2,140,4,10);const gg=c.createRadialGradient(x,137,0,x,137,12);gg.addColorStop(0,'#fff6c8');gg.addColorStop(1,'#ffe27a00');c.fillStyle=gg;c.fillRect(x-12,125,24,24)}
+  c.fillStyle='#a06a43';c.fillRect(0,G,W,H-G);c.fillStyle='#8c5a3c';for(let x=0;x<W;x+=40)c.fillRect(x,G,2,H-G);
+  c.fillStyle='#7b4a31';c.fillRect(0,VY,14,G-VY);
+  c.save();c.translate(50,G);c.fillStyle='#0003';c.beginPath();c.ellipse(0,0,20,5,0,0,7);c.fill();c.fillStyle='#3b3b44';c.fillRect(-10,-24,8,24);c.fillRect(2,-24,8,24);c.fillStyle='#c8372d';c.beginPath();c.roundRect?c.roundRect(-16,-58,32,36,12):c.rect(-16,-58,32,36);c.fill();c.fillStyle='#f1c7a5';c.beginPath();c.arc(0,-72,15,0,7);c.fill();c.fillStyle='#5e3622';c.beginPath();c.arc(0,-74,15.5,Math.PI,0);c.fill();c.fillStyle='#2d1b28';c.beginPath();c.arc(5,-72,2,0,7);c.arc(11,-72,2,0,7);c.fill();c.restore();
+  }
+  for(const r of rels)if(r.seat){c.fillStyle='#7b4a31';c.fillRect(r.x-17,r.y-66,34,8);c.fillRect(r.x-15,r.y-60,5,50);c.fillRect(r.x+10,r.y-60,5,50)}
+  for(const r of rels)person2(r);
+  for(const b of boxes){if(b.chair)continue;if(HU){c.save();c.translate(b.x+b.w/2,b.y+b.h/2);c.rotate(b.a);c.globalAlpha=b.st==='y'?Math.max(0,Math.min(1,b.life)):1;const w2=b.w/2,h2=b.h/2;if(b.k==='post'){c.fillStyle='#a5683f';c.fillRect(-w2,-h2,b.w,b.h);c.fillStyle='#8c5a3c';c.fillRect(w2-3,-h2,3,b.h)}else if(b.k==='plank'){c.fillStyle='#c48b5e';c.fillRect(-w2,-h2,b.w,b.h);c.fillStyle='#a5683f';for(let x=-w2;x<w2;x+=22)c.fillRect(x,-h2,1.5,b.h)}else if(b.k==='tak'){c.fillStyle='#c8372d';c.beginPath();c.moveTo(-w2-6,h2);c.lineTo(0,-h2);c.lineTo(w2+6,h2);c.closePath();c.fill();c.fillStyle='#a52a22';c.fillRect(-w2-6,h2-4,b.w+12,4)}else if(b.k==='stal'){c.fillStyle='#8d98a5';c.fillRect(-w2,-h2,b.w,b.h);c.fillStyle='#6c7783';c.fillRect(-w2,h2-3,b.w,3);c.fillStyle='#c9d1d9';for(let x=-w2+4;x<w2;x+=12){c.beginPath();c.arc(x,-h2+3,1.3,0,7);c.fill()}}else if(b.k==='tramp'){c.fillStyle='#2d1b28';c.fillRect(-w2+4,h2-10,4,10);c.fillRect(w2-8,h2-10,4,10);c.fillStyle='#4f86b8';c.fillRect(-w2,-h2+2,b.w,5);c.fillStyle='#2d1b28';c.fillRect(-w2+6,-h2+3,b.w-12,3)}else if(b.k==='pool'){c.fillStyle='#4f86b8';c.fillRect(-w2,-h2,b.w,b.h);c.fillStyle='#8cc8e6';for(let x=-w2+6;x<w2;x+=18)c.fillRect(x+Math.sin(performance.now()/300+x)*3,-h2+3,9,2);c.fillStyle='#fff';c.fillRect(-w2-3,-h2-2,3,b.h+2);c.fillRect(w2,-h2-2,3,b.h+2)}else if(b.k==='tomte'){c.fillStyle='#4f86b8';c.fillRect(-6,0,12,h2);c.fillStyle='#f1c7a5';c.beginPath();c.arc(0,-3,5,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.moveTo(-5,-1);c.lineTo(0,8);c.lineTo(5,-1);c.fill();c.fillStyle='#c8372d';c.beginPath();c.moveTo(-6,-5);c.lineTo(0,-h2);c.lineTo(6,-5);c.fill()}else if(b.k==='glas'){c.fillStyle='#bfe3f2cc';c.fillRect(-w2,-h2,b.w,b.h);c.fillStyle='#fff';c.fillRect(-w2,-h2,2,b.h)}c.restore();continue}if(b.table){c.fillStyle='#5e3622';c.fillRect(b.x+12,b.y,10,G-b.y);c.fillRect(b.x+b.w-22,b.y,10,G-b.y);c.fillStyle='#8c5a3c';c.fillRect(b.x-4,b.y,b.w+8,8);c.fillStyle='#fff';c.fillRect(b.x,b.y+6,b.w,30);c.fillStyle='#f3e6da';for(let x=b.x;x<b.x+b.w;x+=16){c.beginPath();c.arc(x+8,b.y+36,8,0,Math.PI);c.fill()}c.fillStyle='#b8476b';c.fillRect(b.x,b.y+6,b.w,3);continue}c.save();c.translate(b.x+b.w/2,b.y+b.h/2);c.rotate(b.a);c.globalAlpha=b.st==='y'?Math.max(0,Math.min(1,b.life)):1;drawItem(c,b.k,b.w,b.h);c.restore();continue;c.fillStyle='#c8955a';c.fillRect(-b.w/2,-b.h/2,b.w,b.h);c.fillStyle='#d9a96e';c.fillRect(-b.w/2,-b.h/2,b.w,6);c.fillStyle='#00000018';c.fillRect(b.w/2-8,-b.h/2,8,b.h);c.strokeStyle='#9c6f3e';c.lineWidth=2;c.strokeRect(-b.w/2,-b.h/2,b.w,b.h);c.fillStyle='#e8d6a8';c.fillRect(-4,-b.h/2,8,b.h);c.fillStyle='#7b4a31';c.font='800 10px Nunito,sans-serif';c.textAlign='center';c.fillText('MOVING',0,6);c.restore()}
+  if(WIND){c.strokeStyle='#ffffffaa';c.lineWidth=2;const tt=performance.now()/1000;for(let i=0;i<7;i++){const yy=VY+30+i*30,xx=((tt*Math.abs(WIND)*.8+i*97)%560);const x0=WIND>0?VX-40+xx:VX+VW+40-xx;c.beginPath();c.moveTo(x0,yy);c.lineTo(x0+(WIND>0?30:-30),yy);c.stroke()}c.font='800 14px Nunito,sans-serif';c.textAlign='left';c.fillStyle='#2d1b28';c.fillText((HU?'Wind: ':'Ceiling fan: ')+(WIND>0?'→ tailwind ':'← headwind ')+Math.abs(Math.round(WIND/30)),VX+110,VY+18)}
+  const arm=(hx,hy)=>{c.strokeStyle='#2f5a88';c.lineWidth=8;c.lineCap='round';c.beginPath();c.moveTo(SHX,SHY);c.lineTo(hx,hy);c.stroke();c.fillStyle='#f1c7a5';c.beginPath();c.arc(hx,hy,5,0,7);c.fill()};
+  const sinceT=performance.now()-throwT;
+  if(drag){const[dx,dy]=vec();const L=Math.hypot(dx,dy)||1,hx=SHX-dx/L*22,hy=SHY-12-dy/L*14;arm(hx,hy);(HU?gren:toff)(hx,hy-6,-.6);
+   let x=AX,y=AY,vx=dx*7.6,vy=dy*7.6;c.fillStyle='#ffffffdd';for(let i=0;i<22;i++){for(let k=0;k<3;k++){vy+=g*.012;vx+=WIND*.012;x+=vx*.012;y+=vy*.012}if(y>G)break;c.beginPath();c.arc(x,y,3.2-i*.08,0,7);c.fill()}}
+  else if(sinceT<260){arm(SHX+lastDir[0]*26,SHY-8+lastDir[1]*26)}
+  else{arm(AX,AY+2);if(!shot&&left>0&&!done){(HU?gren:toff)(AX,AY-6,-.4);c.fillStyle='#2d1b28';c.font='800 13px Nunito,sans-serif';c.textAlign='left';c.fillText('Swipe to throw →',AX+40,AY-30)}}
+  if(shot)(HU?gren:toff)(shot.x,shot.y,shot.a);
+  for(const q of splash){const k=q.t/.8;c.fillStyle='#8cc8e6';for(let i=0;i<7;i++){c.beginPath();c.arc(q.x+(i-3)*6,G-10-Math.sin(k*Math.PI)*(30+i%3*10),4,0,7);c.fill()}c.font='800 18px Nunito,sans-serif';c.textAlign='center';c.fillStyle='#2d1b28';c.fillText('PLOP!',q.x,G-60)}
+  for(const e of expl){const k=e.t/.9,rr=20+k*(e.R||78);c.globalAlpha=1-k;c.fillStyle='#ffd34d';c.beginPath();c.arc(e.x,e.y,rr,0,7);c.fill();c.fillStyle='#ff8a3a';c.beginPath();c.arc(e.x,e.y,rr*.7,0,7);c.fill();c.fillStyle='#5a5a60';for(let i=0;i<6;i++){c.beginPath();c.arc(e.x+Math.cos(i)*rr*.8,e.y+Math.sin(i)*rr*.6-k*30,10+k*14,0,7);c.fill()}c.globalAlpha=1;if(k<.6){c.font='800 26px "Baloo 2",Nunito,sans-serif';c.textAlign='center';c.lineWidth=5;c.strokeStyle='#2d1b28';c.strokeText('KABOOM!',e.x,e.y-rr*.5);c.fillStyle='#ffd34d';c.fillText('KABOOM!',e.x,e.y-rr*.5)}}
+  c.fillStyle='#fff';for(const[x,y,a]of gteeth)toothPath(c,x,y,a,1.4);
+  if(cu){const R0=Math.min(54,20+cu.t*300),mx=VX+VW-R0-8,my=VY+R0+8;c.save();c.beginPath();c.arc(mx,my,R0,0,7);c.clip();const bg=c.createRadialGradient(mx,my,10,mx,my,R0);bg.addColorStop(0,'#fff3d6');bg.addColorStop(1,'#f2a96b');c.fillStyle=bg;c.fillRect(mx-R0,my-R0,R0*2,R0*2);c.strokeStyle='#ffffff66';c.lineWidth=3;for(let i=0;i<16;i++){const a=i*Math.PI/8;c.beginPath();c.moveTo(mx+Math.cos(a)*30,my+Math.sin(a)*30);c.lineTo(mx+Math.cos(a)*R0,my+Math.sin(a)*R0);c.stroke()}bigHead(c,mx,my-4,2,cu.col,cu.hits,cu.ko,cu.t);for(const q of cu.teeth)toothPath(c,mx+q.x*.55,my-4+q.y*.55,q.a,1.8);c.restore();c.lineWidth=5;c.strokeStyle='#fff';c.beginPath();c.arc(mx,my,R0,0,7);c.stroke();c.font='800 15px "Baloo 2",Nunito,sans-serif';c.textAlign='center';c.lineWidth=4;c.strokeStyle='#2d1b28';const tt=(cu.ko?'K.O.! ':'BLACK EYE! ')+cu.teeth.length+(cu.teeth.length>1?' teeth out':' tooth out');c.textAlign='right';c.strokeText(tt,VX+VW-8,my+R0+18);c.fillStyle=cu.ko?'#c8372d':'#e2a83a';c.fillText(tt,VX+VW-8,my+R0+18)}
+  if(flash>0){c.fillStyle=`rgba(255,255,255,${flash*3})`;c.fillRect(0,0,W,H)}
+ }
+ function loop(t){if(!$('tc')||done&&!$('tc'))return;const dt=Math.min(.033,(t-last)/1000);last=t;flash=Math.max(0,flash-dt);const sm=cu&&cu.t<.5?.25:1;for(let i=0;i<2;i++)step(dt*sm/2);if(cu){cu.t+=dt;for(const q of cu.teeth){q.vy+=420*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.a+=q.va*dt}if(cu.t>1.2)cu=null}draw();raf=requestAnimationFrame(loop)}
+ raf=requestAnimationFrame(loop);
+ $('tq').onclick=()=>{done=true;cancelAnimationFrame(raf);closeModal()};
+ function fin(win){if(done)return;done=true;setTimeout(()=>cancelAnimationFrame(raf),50);const st=win?Math.min(3,1+left):0;
+  if(o.kin){spend(20);const k=o.kin;
+   if(win){S.kin=S.kin.filter(x=>x!==k);S.c.kin++;if(k.id==='chip')S.chipOut=1;if(k.blank)S.c.blank=1;
+    if(k.id==='lennart'){S.fort=cl(S.fort-15);S.glad=cl(S.glad-15);S.miss=cl(S.miss+10)}else{S.fort=cl(S.fort+3);S.miss=cl(S.miss-3);S.kr+=100}sfx('win')}
+   modal(`<h2>${win?'Hit! '+k.n+' flees!':'Out of slippers'}</h2><div class="stars">${'★'.repeat(st)+'☆'.repeat(3-st)}</div><p>${win?(k.id==='lennart'?'Granny: “That was my SON!” She’s devastated.':k.n+' runs off with a black eye and '+teethTot+' teeth fewer. Granny: “Slippers have always been my best weapon.” You find $10 they dropped.'):k.n+' stays put and grins. Try again – or box them!'}</p><div class="row"><button id="ok">Back</button></div>`);$('ok').onclick=closeModal;return}
+  sfx(win?'win':'bad');const nx=win&&(HU?o.hus<HLEV.length-1:o.level&&o.level<TLEV.length-1);
+  modal(`<h2>${win?(HU?'The house collapsed!':'All knocked out!'):(HU?'Out of grenades':'Out of slippers')}</h2><div class="stars">${'★'.repeat(st)+'☆'.repeat(3-st)}</div><p>${win?(HU?'The family flees the ruins with sooty faces. Granny: “That wasn’t my idea. But nicely done.”':'Granny: “Just like in the fifties!”'):'The family stays put, grinning.'}</p><p style="font-size:14px">Teeth knocked out: <b>${teethTot}</b></p><div class="row">${nx?'<button id="nx2">Next level</button>':''}<button id="again" class="${nx?'alt':''}">Again</button><button id="ok" class="alt">Done</button></div>`);
+  if(nx)$('nx2').onclick=()=>toffel(HU?{hus:o.hus+1}:{level:o.level+1});$('again').onclick=()=>toffel(o);$('ok').onclick=closeModal}
+}
+
+/* ---------- fler minispel ---------- */
+function gameEnd(title,txt,stars,cb){modal(`<h2>${title}</h2><div class="stars">${'★'.repeat(stars)+'☆'.repeat(3-stars)}</div><p>${txt}</p><div class="row"><button id="ok">Continue</button></div>`);sfx(stars>=2?'win':'pick');$('ok').onclick=()=>{closeModal();cb&&cb()}}
+function kottbullar(pr){
+ let n=0,t=6,iv;
+ modal(`<h2>Granny’s Meatballs</h2><p>Step 1 of 2: <b>Roll the meatballs!</b> Tap as fast as you can for 6 seconds.</p><div class="big" id="kb">0</div><div class="timer"><i id="kt" style="width:100%"></i></div><div class="row"><button id="roll" style="min-height:90px;font-size:22px">Roll!</button></div><p id="km" style="font-weight:800;min-height:24px"></p>`);
+ const roll=$('roll');roll.addEventListener('pointerdown',e=>{e.preventDefault();if(t<=0)return;n++;$('kb').textContent=n;sfx('pick');if(n%5===0)$('km').textContent=rnd(['Granny: “Just the right size!”','Granny: “Not too hard!”','Granny: “That’s how it’s done!”'])});
+ iv=setInterval(()=>{t-=.1;if($('kt'))$('kt').style.width=t/6*100+'%';if(t<=0){clearInterval(iv);fry(n)}},100);
+ function fry(bullar){
+  let pos=0,dir=1,turn=0,good=0,raf,done=false,last=performance.now();const zone=[38,62];
+  modal(`<h2>Granny’s Meatballs</h2><p>Step 2 of 2: <b>Flip the buns</b> when the needle is in the green zone. Five times.</p><p>You rolled <b>${bullar}</b> buns.</p><div style="position:relative;height:44px;background:var(--soft);border-radius:12px;overflow:hidden;margin:10px 0"><div style="position:absolute;left:${zone[0]}%;width:${zone[1]-zone[0]}%;top:0;bottom:0;background:#7fb069"></div><div id="nd" style="position:absolute;top:0;bottom:0;width:6px;background:#2d1b28;border-radius:3px"></div></div><div class="row"><button id="flip" style="min-height:80px;font-size:22px" class="hit">Flip!</button></div><p id="fm" style="font-weight:800;min-height:24px">0 of 5 flipped</p>`);
+  const loop=t2=>{if(done||!$('nd'))return;const dt=(t2-last)/1000;last=t2;pos+=dir*(70+turn*18)*dt;if(pos>100){pos=100;dir=-1}if(pos<0){pos=0;dir=1}$('nd').style.left=`calc(${pos}% - 3px)`;raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop);
+  $('flip').addEventListener('pointerdown',e=>{e.preventDefault();if(done)return;turn++;const ok=pos>=zone[0]&&pos<=zone[1];if(ok){good++;sfx('coin')}else sfx('bad');$('fm').textContent=`${turn} of 5 flipped – ${ok?'perfectly golden!':pos<zone[0]?'a bit raw…':'a bit burnt…'}`;
+   if(turn>=5){done=true;cancelAnimationFrame(raf);const st=good>=5||(good>=4&&bullar>=25)?3:good>=3?2:good>=1?1:0;
+    if(!pr){S.carry='mat';S.mealQ=st;S.c.kb=(S.c.kb||0)+1;spend(30);doWish('kottbullar')}
+    setTimeout(()=>gameEnd('The meatballs are ready!',`${good} of 5 perfectly fried. ${pr?'':'You’re carrying a plate to Granny.'} ${st===3?'Granny: “Better than my own. Don’t tell anyone.”':st===2?'Granny: “Really tasty!”':'Granny: “A bit… crispy. But it’s the thought that counts.”'}`,st),500)}});
+ }
+}
+const MEM=[['Grandpa','#4f86b8','Your grandpa in his sailor suit. He always smelled of tar and cinnamon.'],['The boat','#2f7d8c','The rowing boat where he proposed. The ring is still at the bottom of the lake.'],['Midsummer','#e2a83a','Midsummer 1971. We danced until the sun came up – again.'],['Mittens','#e58a3a','Mittens as a kitten. She bit people even then.'],['The Wedding','#d9467a','Our wedding in Gothenburg. Just the two of us and the priest. No relatives. Perfect.'],['Boston','#6b2d5c','Hm. That picture… we don’t talk about that one. Not yet.']];
+function memory(pr){
+ const cards=[...MEM,...MEM].map((m,i)=>({m,i})).sort(()=>Math.random()-.5);let open=[],found=0,moves=0,lock=false;
+ modal(`<h2>Granny’s photo album</h2><p style="font-size:14px">Find pairs of pictures. Each pair brings back a memory.</p><div id="mg" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px">${cards.map((c,i)=>`<button data-m="${i}" class="alt" style="min-height:70px;font-size:13px;padding:4px">?</button>`).join('')}</div><p id="mm" style="min-height:60px;font-weight:700;margin-top:8px">Granny: “Oh, here are pictures I haven’t seen in ages…”</p>`);
+ $('mg').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(lock)return;const i=+b.dataset.m,c=cards[i];if(open.includes(i)||b.dataset.done)return;b.textContent=c.m[0];b.style.background=c.m[1];b.style.color='#fff';open.push(i);sfx('pick');
+  if(open.length===2){moves++;const[a,d]=open;if(cards[a].m===cards[d].m){[a,d].forEach(j=>$('mg').querySelector(`[data-m="${j}"]`).dataset.done=1);found++;open=[];sfx('coin');$('mm').textContent='Granny: “'+c.m[2]+'”';if(c.m[0]==='Boston'&&!pr)S.clues=(S.clues||0)+1;
+    if(found===6){const st=moves<=9?3:moves<=13?2:1;if(!pr){S.glad=cl(S.glad+15);S.miss=cl(S.miss-5);S.fort=cl(S.fort+2);spend(30);doWish('album')}setTimeout(()=>gameEnd('Album finished',`You found all pairs in ${moves} tries. Granny wipes away a tear and hugs you.`,st),1400)}}
+   else{lock=true;setTimeout(()=>{open.forEach(j=>{const x=$('mg')?.querySelector(`[data-m="${j}"]`);if(x){x.textContent='?';x.style.background='';x.style.color=''}});open=[];lock=false},800)}}});
+}
+function dans(pr){
+ const N=20,notes=[...Array(N)].map((_,i)=>({lane:Math.floor(Math.random()*3),t:1.2+i*.75+(i%4===3?.35:0),hit:0}));let t0=performance.now(),raf,score=0,combo=0,done=false;
+ modal(`<h2>Foxtrot with Granny</h2><p style="font-size:14px">Tap the right button when the steps reach the yellow line.</p><div id="df" style="position:relative;height:260px;background:#2d1b28;border-radius:14px;overflow:hidden"><div style="position:absolute;left:0;right:0;bottom:40px;height:6px;background:#e2a83a"></div>${[0,1,2].map(l=>`<div style="position:absolute;top:0;bottom:0;left:${l*33.33}%;width:33.33%;border-right:1px solid #ffffff22"></div>`).join('')}</div><div class="row" style="flex-wrap:nowrap">${['Left','Middle','Right'].map((l,i)=>`<button data-d="${i}" style="min-height:70px">${l}</button>`).join('')}</div><p id="dm" style="font-weight:800;min-height:24px">Granny: “One, two, three – and twirl!”</p>`);
+ const df=$('df');notes.forEach(n=>{n.el=document.createElement('div');n.el.style.cssText=`position:absolute;width:26%;left:${n.lane*33.33+3.6}%;height:26px;border-radius:13px;background:#d9467a;top:-30px`;df.append(n.el)});
+ const H2=260,hitY=H2-43,speed=150;
+ const loop=t=>{if(done||!$('df'))return;const s=(t-t0)/1000;for(const n of notes){if(n.hit)continue;const y=hitY-(n.t-s)*speed;n.el.style.top=y-13+'px';if(y>hitY+40){n.hit=-1;n.el.style.opacity=.2;combo=0;$('dm').textContent='Granny: “Ow, my toe!”'}}
+  if(s>notes[N-1].t+1){done=true;const st=score>=N*1.6?3:score>=N?2:score>=N*.5?1:0;if(!pr){S.glad=cl(S.glad+8+st*5);S.halsa=cl(S.halsa+5);S.fort=cl(S.fort+st);spend(30);doWish('dans')}gameEnd('The dance is over',`Score: ${score}. ${st===3?'Granny: “You dance like your grandpa! Almost.”':st>=1?'Granny: “Not bad at all, dear.”':'Granny: “My toes will never forgive you.”'}`,st);return}
+  raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop);
+ $('box').querySelectorAll('[data-d]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();if(done)return;const l=+b.dataset.d,s=(performance.now()-t0)/1000;const c=notes.filter(n=>!n.hit&&n.lane===l).sort((a,d)=>Math.abs(a.t-s)-Math.abs(d.t-s))[0];
+  if(c&&Math.abs(c.t-s)<.28){const p=Math.abs(c.t-s)<.12?2:1;c.hit=1;c.el.style.background=p===2?'#e2a83a':'#4f86b8';c.el.style.transform='scale(1.3)';setTimeout(()=>c.el.remove(),150);score+=p;combo++;sfx('coin');$('dm').textContent=p===2?(combo>=4?combo+' in a row! Granny twirls!':'Perfect step!'):'Good!'}else{combo=0;sfx('bad');$('dm').textContent='Off beat!'}}));
+}
+function moss(pr){
+ let t=20,caught=0,iv,iv2,cur=-1,done=false;
+ modal(`<h2>Mice in the pantry!</h2><p style="font-size:14px">Catch the mice before they eat Granny’s herring. 20 seconds.</p><div class="timer"><i id="mt" style="width:100%"></i></div><div id="mh" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px">${[...Array(9)].map((_,i)=>`<button data-h="${i}" class="alt" style="min-height:80px;font-size:15px;background:#7b4a31;color:#fff;box-shadow:none"> </button>`).join('')}</div><p id="mm2" style="font-weight:800;min-height:24px">Mittens: “…” (she pretends not to care)</p>`);
+ const holes=[...$('mh').querySelectorAll('button')];
+ const pop=()=>{if(done)return;holes.forEach(h=>{h.textContent=' ';h.style.background='#7b4a31'});cur=Math.floor(Math.random()*9);holes[cur].textContent='MUS!';holes[cur].style.background='#9aa0a6';if(Math.random()<.12){const c=cur;setTimeout(()=>{if(cur===c&&!done){caught++;cur=-1;holes[c].textContent='Mittens!';holes[c].style.background='#e58a3a';$('mm2').textContent='Mittens caught one herself!';sfx('coin')}},350)}};
+ holes.forEach((h,i)=>h.addEventListener('pointerdown',e=>{e.preventDefault();if(done)return;if(i===cur){caught++;cur=-1;h.textContent='Caught!';h.style.background='#4f86b8';sfx('hit');$('mm2').textContent=caught+' mice caught';}else sfx('pick')}));
+ iv=setInterval(pop,800);pop();
+ iv2=setInterval(()=>{t-=.1;if($('mt'))$('mt').style.width=t/20*100+'%';if(t<=0){done=true;clearInterval(iv);clearInterval(iv2);const st=caught>=18?3:caught>=12?2:caught>=6?1:0;if(!pr){S.stad=cl(S.stad+10+st*5);S.katGlad=cl(S.katGlad+10);S.glad=cl(S.glad+st*3);spend(20)}gameEnd('The mouse hunt is over',`You caught ${caught} mice. ${st>=2?'Granny: “My hero! The herring is saved.”':'Granny: “A few got away. They probably live with Roger now.”'}`,st)}},100);
+}
+
+/* ---------- affär ---------- */
+const UPG=[['robot','Robot vacuum',800,'The home never gets dirtier.'],['lucka','Automatic cat feeder',900,'Mittens gets hungry half as fast.'],['larm','Door alarm',600,'Relatives get stuck in the hallway three times as long.'],['rullator','Walker for Granny',500,'Granny’s health slowly improves.'],['handskar','Boxing gloves',400,'All your punches do 1 extra damage.'],['klapp','Christmas present for Granny',250,'A crocheted potholder. Give it to Granny.'],['blommor','Flowers for Granny',99,'Tulips. Give them to Granny.']];
+function shop(){
+ modal(`<h2>Shop</h2><p>You have <b>${fmt(S.kr)}</b>.</p><div class="shop">${UPG.map(([id,n,p,d])=>`<div class="item"><div><b>${n} · ${fmt(p)}</b><span>${d}</span></div><button data-u="${id}" ${(!['klapp','blommor'].includes(id)&&S.upg[id])||S.kr<p||(id==='klapp'&&(S.carry==='klapp'||S.c.gift))||(id==='blommor'&&S.carry==='blommor')?'disabled':''}>${!['klapp','blommor'].includes(id)&&S.upg[id]?'Bought':'Buy'}</button></div>`).join('')}</div><div class="row"><button id="ok" class="alt">Close</button></div>`);
+ $('box').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const u=UPG.find(x=>x[0]===b.dataset.u);if(S.kr<u[2])return;S.kr-=u[2];sfx('coin');if(['klapp','blommor'].includes(u[0]))S.carry=u[0];else S.upg[u[0]]=1;shop()});
+ $('ok').onclick=closeModal;
+}
+$('trainBtn').onclick=()=>{if(S.end)return;modal(`<h2>Mini-games</h2><p>Training costs no hearts, money or time.</p><div class="shop"><div class="item"><div><b>Blow Off Steam</b><span>Just hit. No time, no losing.</span></div><button id="angb" class="hit">Punch</button></div></div><h3 style="font-size:20px;color:var(--plum);margin-top:10px">Slippers at the Dinner Table</h3><div class="shop"><div class="item"><div><b>Practice range</b><span>Unlimited slippers, new targets all the time</span></div><button id="tpr" class="gold">Practice</button></div>${TLEV.slice(1).map((L,i)=>i+1).map(n=>`<div class="item"><div><b>${TLEV[n].n}</b><span>${TLEV[n].t} slippers${TLEV[n].wind?' · wind':''}</span></div><button data-tv="${n}" class="gold">Kasta</button></div>`).join('')}</div><h3 style="font-size:20px;color:var(--plum);margin-top:12px">Grenades on the family’s houses</h3><div class="shop">${HLEV.slice(1).map((L,i)=>`<div class="item"><div><b>${L.n}</b><span>${L.t||Object.values(L.ammo).reduce((x,y)=>x+y,0)} grenades${L.ammo&&L.ammo.studs?' · studs':''}${L.ammo&&L.ammo.mega?' · mega':''}</span></div><button data-hu="${i+1}" class="hit">Kasta</button></div>`).join('')}</div><h3 style="font-size:20px;color:var(--plum);margin-top:12px">With Granny</h3><div class="shop">${[['kb','Granny’s Meatballs','Roll and fry'],['mem','The Photo Album','Memory Lane'],['dn','Foxtrot','Dance to the beat'],['ms','Mouse Hunt','Catch the mice'],['bi','Bingo Night','Three in a row']].map(([id,n,d])=>`<div class="item"><div><b>${n}</b><span>${d}</span></div><button data-g="${id}" class="gold">Play</button></div>`).join('')}</div><h3 style="font-size:20px;color:var(--plum);margin-top:12px">Boxing</h3><div class="shop">${Object.keys(STY).map(id=>`<div class="item"><div><b>${KIN[id][0]}</b><span>${STY[id].d}</span></div><button data-t="${id}" class="hit">Boxas</button></div>`).join('')}</div><div class="row"><button id="ok" class="alt">Close</button></div>`);$('tpr').onclick=()=>toffel({practice:true});$('box').querySelectorAll('[data-hu]').forEach(b=>b.onclick=()=>toffel({hus:+b.dataset.hu}));$('angb').onclick=()=>angan();$('box').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>({kb:()=>kottbullar(1),mem:()=>memory(1),dn:()=>dans(1),ms:()=>moss(1),bi:()=>bingo(1)})[b.dataset.g]());$('box').querySelectorAll('[data-tv]').forEach(b=>b.onclick=()=>toffel({level:+b.dataset.tv}));$('box').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const id=b.dataset.t;boxa({id,n:KIN[id][0],col:KIN[id][1],practice:true})});$('ok').onclick=closeModal};
+$('shopBtn').onclick=()=>{if(!S.end)shop()};
+
+/* ---------- dag och testamente ---------- */
+function intro(){
+ const c=ch();modal(`<h2>Day ${S.dag}: ${c.t}</h2><p>${c.txt}</p><div class="gl">${c.goals.map(g=>`<div class="goal"><b>○</b>${g[0]}</div>`).join('')}</div>${S.dag<8?'<p>Every completed goal gives $30.</p>':''}<div class="row"><button id="ok">Start day ${S.dag}</button></div>`);
+ $('ok').onclick=()=>{S.intro=true;if(c.start&&!S.started){c.start();S.started=1}closeModal();say('Granny',S.dag===3?'Mittens! Where’s my Mittens?!':rnd(['Good morning, sweetheart!','Is that you? The coffee’s ready.','There you are!']))};
+}
+function endDay(){
+ if(S.dag>=8){S.end='film';return film(S.miss>=85?'genom':'testamente',{},()=>{S.end=null;testament()})}
+ S.end='day';const g=ch().goals,d=g.filter(x=>x[1](S)).length,grow=growPlants();
+ modal(`<h2>Day ${S.dag} klar</h2><div class="stars">${'★'.repeat(d)+'☆'.repeat(g.length-d)}</div><div class="gl">${g.map(x=>`<div class="goal ${x[1](S)?'done':''}"><b>${x[1](S)?'✓':'○'}</b>${x[0]}</div>`).join('')}</div><p>Trust: <b>${Math.round(S.fort)} %</b> · Suspicion: <b>${Math.round(S.miss)} %</b><br>Granny’s fortune: <b>${fmt(S.formo)}</b></p>${S.jewels.length?`<p style="font-size:14px">You have ${S.jewels.length} of Granny’s jewelry. She notices it’s missing…</p>`:''}${grow.length?`<p style="font-size:15px"><b>Plants:</b> ${grow.join(' ')}</p>`:''}<p>Granny: “${d===g.length?'Best day in ages. Don’t tell Roger.':d>=2?'Thanks for the help, sweetheart.':'That was a tough day. Come back tomorrow, okay?'}”</p><div class="row"><button id="ok">Next day</button></div>`);
+ $('ok').onclick=()=>{S.miss=cl(S.miss+S.jewels.length*4+(S.wallet==='carried'?15:0));const keep={dag:S.dag+1,mat:cl(S.mat-15),glad:cl(S.glad+10),halsa:cl(S.halsa+10),katMat:cl(S.katMat-15),ork:5,end:null,carry:null,started:0};Object.assign(S,newDay(),keep);newPrices();closeModal();intro()};
+ save();
+}
+function testament(){
+ S.end='test';const g=ch().goals,d=g.filter(x=>x[1](S)).length,seen=S.miss>=85,base=S.fort<30||seen?0:Math.round(cl(S.fort+d*5-S.miss/2)),share=S.law?base:Math.round(base*.7),tot=total()+(S.vand?600000000:0),arv=tot*share/100,jv=S.jewels.reduce((s,j)=>s+j[1],0),yv=ytot();
+ const ttl=seen?'Busted!':share>=80&&S.miss<25?'Granny’s favorite':share>=50?'A decent grandchild':share>0?'That’s a nice sum':'Disinherited!';
+ const quote=seen?'You think I didn’t see you digging through my cupboards? I’m old, not blind.':S.miss<25&&share>=60?'You came here for my sake. It showed. That’s why you get this.':S.miss<50?'You’ve been kind. Mostly.':'I don’t quite know what to make of you, sweetheart.';
+ modal(`<h2>The Will</h2><p>The notary clears his throat and reads out Granny’s last will.</p><div class="big">${share?share+' % to you':'$0'}</div><h3 style="font-size:24px;color:var(--mus)">${ttl}</h3><p><i>Granny: “${quote}”</i></p><p>${share?`Granny has ${fmt(tot)}${S.vand?' – including $60 million from the Vanderholt trust in Boston':' in bank and stocks'}. Your share is ${fmt(arv)}. ${S.metL?'Uncle Leonard gets his legal share. ':''}${!S.vand&&S.talked.includes('stiftelse')&&share>=50?'Granny gave the Vanderholt millions to cat shelters all over the world – but you got Grandpa’s old compass. ':''}The rest goes to the family${share>70?' – Roger almost faints':''}.`:(seen?'Granny saw right through you. ':'Granny didn’t trust you. ')+'Everything goes to Cousin Roger and the cat shelter.'}</p>${base?`<p style="font-size:15px">${S.law?'The family contested the will – but lawyer Hard crushed them in court.':'The family contested the will. Without a lawyer you lost 30 % of your share.'}</p>`:''}<p>Pocket money ${fmt(S.kr)} · jewelry ${fmt(jv)} · your stocks ${fmt(yv)}${S.lawCost?' · lawyer −'+fmt(S.lawCost):''}</p><div class="big">${fmt(arv+S.kr+jv+yv)}</div><p style="font-size:14px">Trust ${Math.round(S.fort)} % · suspicion ${Math.round(S.miss)} % · boxing wins ${S.wins||0}</p><div class="row"><button id="ok">Play again</button></div>`);
+ $('ok').onclick=()=>{S=fresh();closeModal();title()};save();
+}
+
+/* ---------- ritning ---------- */
+const R=(x,y,w,h,f,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
+const Ci=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const E=(x,y,rx,ry,f)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}"/>`;
+function tag(x,y,t,dot){const w=t.length*7.4+18;return`<g pointer-events="none"><rect x="${x-w/2}" y="${y-11}" width="${w}" height="22" rx="11" fill="#2d1b28d0"/><text x="${x}" y="${y+5}" text-anchor="middle" fill="#fff" font-size="13.5" font-weight="800" font-family="Nunito,sans-serif">${t}</text>${dot?Ci(x+w/2-2,y-9,5,'#e2a83a'):''}</g>`}
+const bang=(x,y)=>`<g class="bang" pointer-events="none">${Ci(x,y,12,'#e2a83a')}<text x="${x}" y="${y+6}" text-anchor="middle" font-size="18" font-weight="800" fill="#2d1b28" font-family="Nunito">!</text></g>`;
+function hs(id,box,body,label,ly,need,dot){const[x,y,w,h]=box;return`<g data-h="${id}">${R(x-4,y-4,w+8,h+8,'#fff3',12).replace('/>',' class="hl"/>')}${body}${R(x,y,w,h,'transparent')}${label?tag(x+w/2,ly??y+h+16,label,dot):''}${need?bang(x+w/2,y-14):''}</g>`}
+const shade=(hex,p)=>{const n=parseInt(hex.slice(1,7),16),f=v=>Math.max(0,Math.min(255,Math.round(p<0?v*(1+p):v+(255-v)*p)));return'#'+((1<<24)+(f(n>>16)<<16)+(f(n>>8&255)<<8)+f(n&255)).toString(16).slice(1)};
+function person(x,y,s,body,hair,o={}){const m=o.mood??1,mouth=m>.6?'M-3.5 -6 Q0 -2.5 3.5 -6':m>.35?'M-3 -5 H3':'M-3.5 -3.5 Q0 -7 3.5 -3.5',sk='#f1c7a5',skd='#e3ae8c',dk=shade(body,-.22);
+ return`<g transform="translate(${x} ${y}) scale(${s})">${E(0,15,13,3.5,'#0003')}${R(-7,8,5,6,'#3b3b44',2)}${R(2,8,5,6,'#3b3b44',2)}${E(-4.5,14,4.2,2.2,'#2d1b28')}${E(4.5,14,4.2,2.2,'#2d1b28')}${R(-15,-2,6,13,dk,3)}${R(9,-2,6,13,dk,3)}${Ci(-12,11.5,2.6,sk)}${Ci(12,11.5,2.6,sk)}${R(-11,-4,22,16,body,8)}<path d="M3 -4 h1 a7 7 0 0 1 7 7 v2 a7 7 0 0 1 -7 7 h-1z" fill="#00000018"/><path d="M-4 -4 L0 1 L4 -4Z" fill="#ffffff55"/>${o.bun?[-3,-1.5,0,1.5,3].map((d,i)=>Ci(d,-2.6+Math.abs(d)*-.25,.9,'#fff')).join(''):''}${R(-2.5,-6,5,3,skd)}${Ci(-9.8,-10,2.3,skd)}${Ci(9.8,-10,2.3,skd)}${Ci(0,-11,10,sk)}${o.bun?Ci(0,-21,6,hair):''}<path d="M-10.5 -12 A10.5 10.5 0 0 1 10.5 -12 Q0 -17 -10.5 -12Z" fill="${hair}"/><path d="M-5 -19 Q0 -21 5 -19" stroke="#ffffff44" stroke-width="1.2" fill="none"/>${Ci(-4,-10,1.7,'#2d1b28')}${Ci(4,-10,1.7,'#2d1b28')}${Ci(-3.5,-10.6,.55,'#fff')}${Ci(4.5,-10.6,.55,'#fff')}${E(0,-7.6,1.4,1.1,'#e3a98a')}${Ci(-6.5,-6.5,2,'#f08b8b55')}${Ci(6.5,-6.5,2,'#f08b8b55')}${o.glass?'<g fill="none" stroke="#5b3a2a" stroke-width="1.2"><circle cx="-4" cy="-10" r="3.4"/><circle cx="4" cy="-10" r="3.4"/><path d="M-.6 -10h1.2"/></g>':''}<path d="${mouth}" stroke="#7a3b3b" stroke-width="1.6" fill="none" stroke-linecap="round"/>${o.paper?R(8,0,10,12,'#fff',1)+R(10,3,6,1,'#999')+R(10,6,6,1,'#999'):''}</g>`}
+function catSVG(x,y,s,angry){const c=angry?'#d9532c':'#e58a3a',d=shade(c,-.25);return`<g transform="translate(${x} ${y}) scale(${s})"><g class="${angry?'angry':''}">${E(0,10.5,14,3.5,'#0003')}<path d="M9 4 Q20 ${angry?-14:2} 16 ${angry?-16:-6}" stroke="${c}" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="16" cy="${angry?-16:-6}" r="2.2" fill="${d}"/>${E(2,4,11,7,c)}<path d="M-1 -2 q2 4 0 8 M4 -2.5 q2 4 0 8 M9 -1 q1.5 3 0 6" stroke="${d}" stroke-width="1.6" fill="none"/>${E(-1,8,3,2,c)}${E(6,8,3,2,c)}${Ci(-8,-3,7,c)}<path d="M-14 -6 L${angry?-17:-13} ${angry?-9:-14} L-9 -8Z M-6 -8 L${angry?-1:-3} ${angry?-9:-14} L-2 -5Z" fill="${c}"/><path d="M-13 -7 L-12.5 -11 L-10.5 -8Z M-5.5 -8 L-4 -11 L-3.5 -6.5Z" fill="#f6b2c4"/>${E(-8,-0.5,3.6,2.6,'#fff1e6')}<path d="M-9 -2 h2 l-1 1.2z" fill="#e57a9a"/>${Ci(-10.5,-4,1.5,'#2d1b28')}${Ci(-5.5,-4,1.5,'#2d1b28')}${Ci(-10.1,-4.4,.45,'#fff')}${Ci(-5.1,-4.4,.45,'#fff')}<path d="M-11 -0.5 h-6 M-11 0.8 l-5.5 1.6 M-5 -0.5 h6 M-5 0.8 l5.5 1.6" stroke="#2d1b2888" stroke-width=".5"/></g></g>`}
+function room(wall,floor,extra=''){return R(0,0,400,205,wall)+extra+R(0,0,400,205,'url(#ws)')+R(0,200,400,100,floor)+[0,1,2,3].map(i=>R(0,214+i*22,400,1,'#00000012')).join('')+R(0,200,400,100,'url(#fs)')+R(0,194,400,8,'#ffffff55')+R(0,201,400,3,'#0002')}
+const DEFS=`<defs><linearGradient id="ws" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".1"/><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".07"/></linearGradient><linearGradient id="fs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".16"/><stop offset=".35" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".1"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2cf6f"/><stop offset="1" stop-color="#b98b2a"/></linearGradient></defs>`;
+const frame=(x,y,w,h,inner)=>R(x-3,y-3,w+6,h+6,'url(#gold)',3)+R(x,y,w,h,'#f6efe0',1)+inner;
+const plant=(x,y)=>R(x-10,y-4,20,18,'#c4683f',3)+R(x-12,y-6,24,5,'#a8552f',2)+`<path d="M${x} ${y-6} q-14 -18 -16 -34 q12 8 16 30 q2 -26 10 -40 q4 22 -6 42 q14 -14 22 -18 q-6 16 -24 22" fill="#5f9e5b"/>`;
+const DECOR={
+ vard:()=>(S.min<1140?`<path d="M116 120 L196 120 L262 205 L150 205Z" fill="#fff8e0" opacity=".2"/>`:'')+frame(232,34,40,32,R(232,50,40,16,'#9fd3f0')+person(252,62,.7,'#2f4a7a','#e8c26a',{mood:1}))+frame(286,40,26,34,person(299,66,.6,'#d9467a','#7b4a31',{mood:1}))+R(150,250,200,2,'#ffffff22'),
+ kok:()=>`<line x1="166" y1="0" x2="166" y2="26" stroke="#2d1b28" stroke-width="1.5"/><path d="M150 40 Q166 18 182 40Z" fill="#c8372d"/>${E(166,41,10,3,'#ffe9a8')}`+Ci(280,60,16,'#fff')+`<circle cx="280" cy="60" r="16" fill="none" stroke="#7b4a31" stroke-width="3"/><path d="M280 60 V49 M280 60 H289" stroke="#2d1b28" stroke-width="2" stroke-linecap="round"/>`+R(40,166,16,22,'#f3e6da',2)+R(42,170,12,2,'#c8372d')+R(42,176,12,2,'#c8372d'),
+ bad:()=>R(207,96,56,46,'#bfe3f2',6)+`<rect x="207" y="96" width="56" height="46" rx="6" fill="none" stroke="#9aa7b0" stroke-width="3"/><path d="M215 104 L230 104 L218 120Z" fill="#fff8"/>`+R(52,112,34,4,'#9aa7b0',2)+R(56,116,26,34,'#e2a83a',4)+R(56,138,26,4,'#c48b2a')+`<g transform="translate(150 164)">${E(0,4,9,6,'#ffd34d')}${Ci(-6,-3,5,'#ffd34d')}<path d="M-12 -3 l-4 1 4 1z" fill="#e2732a"/>${Ci(-7,-4,1,'#2d1b28')}</g>`,
+ sov:()=>frame(62,66,70,42,R(62,90,70,18,'#7fb069')+R(62,66,70,24,'#9fd3f0')+Ci(118,76,6,'#ffd34d')+`<path d="M62 92 L84 78 L104 92Z" fill="#6a9a58"/>`)+E(200,272,70,12,'#b8476b55')+E(150,262,7,3,'#d9467a')+E(166,264,7,3,'#d9467a'),
+ hall:()=>`<line x1="200" y1="0" x2="200" y2="18" stroke="#2d1b28" stroke-width="1.5"/>`+E(200,22,16,6,'#fff6d8')+E(200,20,14,4,'#e2a83a')+E(250,266,9,3,'#3b3b44')+E(266,268,9,3,'#3b3b44')+E(282,264,10,3.5,'#8c3f78')+E(298,266,10,3.5,'#8c3f78')
+};
+function sky(){const n=S.min>=1140;return n?'#2b2f6b':S.min>1020?'#f2a96b':'#9fd3f0'}
+function scene(){
+ const r=S.room,un=id=>!S.searched[id];let s='';
+ if(r==='vard'){
+  s+=room('#efc9bb','#c48b5e',Array.from({length:40},(_,i)=>Ci(20+(i%10)*40,20+Math.floor(i/10)*45,2.5,'#e3b0a1')).join(''));s+=`<g pointer-events="none">${DECOR.vard()}</g>`;
+  s+=hs('balk',[110,36,92,84],R(110,36,92,84,'#fff6ea',6)+R(116,42,80,72,sky())+R(155,42,3,72,'#fff6ea')+R(116,77,80,3,'#fff6ea')+`<g transform="translate(186 106) rotate(-20)">${E(0,0,9,4.5,'#d9467a')}${Ci(-6,-2,3,'#f6c1d6')}</g>`,'Slippers',132);
+  s+=E(250,265,150,24,'#8c3f78')+E(250,265,128,17,'#a65591');
+  s+=hs('hylla',[18,70,72,135],R(18,70,72,135,'#7b4a31',4)+[0,1,2].map(i=>R(22,80+i*40,64,30,'#5e3622',2)+['#c8372d','#e2a83a','#4f86b8','#8c3f78','#f2efe6'].map((c,j)=>R(26+j*12,84+i*40,9,26,c,1)).join('')).join(''),'Bookshelf',218,0,un('hylla'));
+  s+=hs('soffa',[300,170,96,70],R(300,170,96,70,'#5a2450',16)+R(308,178,80,40,'#874079',10),'Sofa',254,0,un('soffa'));
+  s+=plantHS('pel');
+  s+=hs('mormor',[196,100,110,130],R(196,112,110,100,'#6b2d5c',34)+R(186,160,30,64,'#5a2450',14)+R(286,160,30,64,'#5a2450',14)+person(251,170,2.3,'#3f6fa0','#d8d6d6',{bun:1,glass:1,mood:(S.glad+S.mat+S.halsa)/300})+(S.olycka?'<g stroke="#8a6d3b" stroke-width="3" fill="none" opacity=".8"><path d="M226 120 q6 -10 0 -20 q-6 -10 0 -20"/><path d="M276 120 q6 -10 0 -20 q-6 -10 0 -20"/></g>':''),'Granny',244,S.mat<40||S.olycka||S.glad<40||['mat','jul','klapp','klader'].includes(S.carry)||(S.carry==='medicin'&&medDue()));
+ }
+ if(r==='kok'){
+  s+=room('#f6e3a1','#e9d7b5',Array.from({length:60},(_,i)=>R((i%12)*34,Math.floor(i/12)*42,32,40,'#f2d98a',2)).join(''));s+=`<g pointer-events="none">${DECOR.kok()}</g>`;
+  s+=R(100,40,130,50,'#c4683f',4)+R(105,45,58,40,'#d27a4f',3)+R(167,45,58,40,'#d27a4f',3);
+  s+=hs('spis',[20,118,80,87],R(20,118,80,87,'#3b3b44',6)+[[40,135],[80,135]].map(([a,b])=>E(a,b,12,5,'#1e1e24')).join('')+R(30,158,60,38,'#2a2a31',4),'Stove',218,S.mat<40||(S.dag===4&&!S.c.jul&&S.carry!=='jul'));
+  s+=R(100,130,130,75,'#b9c2cc',4)+R(120,138,70,22,'#8d98a5',8);
+  s+=hs('kyl',[318,52,66,153],R(318,52,66,153,'#f8f8f8',8)+R(318,110,66,3,'#ddd')+R(372,70,4,28,'#bbb',2)+R(372,122,4,40,'#bbb',2),'Fridge',218,catAngry()&&S.carry!=='kattmat');
+  s+=R(205,222,110,12,'#a5683f',4)+R(215,234,8,40,'#7b4a31')+R(297,234,8,40,'#7b4a31');
+  s+=plantHS('kry');s+=hs('kak',[244,192,32,30],R(244,192,32,30,'#4f86b8',6)+R(240,188,40,8,'#3a6a96',4),'Cookie jar',172,0,un('kak'));
+  s+=hs('skal',[70,262,50,16],E(95,272,25,8,'#4f86b8')+(S.katMat>40?E(95,268,17,4,'#8a5a33'):''),'Mittens’ bowl',294,S.katMat<35&&!S.catLost);
+ }
+ if(r==='bad'){
+  s+=room('#dceaf0','#c9dfe8',Array.from({length:60},(_,i)=>R((i%12)*34,Math.floor(i/12)*42,32,40,'#cfe2ea',2)).join(''));s+=`<g pointer-events="none">${DECOR.bad()}</g>`;
+  s+=R(20,172,165,80,'#fff',30)+R(32,182,141,46,'#8cc8e6',20)+R(205,150,60,46,'#fff',8)+E(235,150,28,8,'#e8f1f5');
+  s+=hs('med',[282,52,82,84],R(282,52,82,84,'#fff',8)+R(318,64,10,40,'#c8372d')+R(303,79,40,10,'#c8372d'),'Medicine cabinet',150,medDue()&&S.carry!=='medicin',un('med'));
+  s+=hs('mopp',[332,214,52,56],Ci(358,250,22,'#7f8c99')+R(364,170,5,70,'#a97a4f')+E(366,170,12,5,'#ddd'),'Bucket and mop',286,S.stad<35);
+ }
+ if(r==='sov'){
+  s+=room('#d9c7e6','#d9b48f',Array.from({length:8},(_,i)=>R(i*52,0,26,205,'#cfbbe0')).join(''));s+=`<g pointer-events="none">${DECOR.sov()}</g>`;
+  s+=R(150,40,80,70,'#fff6ea',6)+R(156,46,68,58,sky());
+  s+=hs('sang',[18,140,180,120],R(18,140,180,120,'#7b4a31',10)+R(26,150,164,102,'#fff',8)+R(34,158,50,30,'#f3e6da',8)+R(26,196,164,56,'#8c3f78',8),'The bed',276,S.ork<=2,un('sang'));
+  s+=plantHS('ros');s+=hs('natt',[206,170,44,44],R(206,170,44,44,'#9a6440',6)+Ci(228,162,10,'#ffd77a')+R(212,192,32,4,'#5e3622'),'Nightstand',230,0,un('natt'));
+  s+=hs('gard',[284,46,102,159],R(284,46,102,159,'#7b4a31',6)+R(334,52,2,147,'#5e3622')+Ci(326,130,3,'#e2a83a')+Ci(344,130,3,'#e2a83a'),'Wardrobe',218,S.olycka&&S.carry!=='klader',un('gard'));
+ }
+ if(r==='hall'){
+  s+=room('#e2d6c6','#b5aa9f',Array.from({length:10},(_,i)=>R(i*42,0,2,205,'#d5c7b4')).join(''));s+=`<g pointer-events="none">${DECOR.hall()}</g>`;
+  s+=R(230,250,90,26,'#7a3c62',6);
+  s+=hs('dorr',[296,52,78,153],R(296,52,78,153,'#7b4a31',4)+R(304,62,62,60,'#8c5a3c',3)+R(304,130,62,66,'#8c5a3c',3)+Ci(360,130,4,'#e2a83a')+Ci(335,90,4,'#2d1b28'),'Front door',218);
+  s+=hs('hatt',[30,56,60,149],R(57,60,6,145,'#5e3622')+E(60,200,24,6,'#5e3622')+R(36,76,48,70,'#3b4a5e',14)+Ci(60,66,10,'#5e3622'),'Hat rack',218,0,un('hatt'));
+  s+=hs('tel',[222,86,34,46],R(222,86,34,46,'#c8372d',6)+R(228,92,22,14,'#f3e6da',3)+'<path d="M239 132 q-6 30 10 50" stroke="#2d1b28" stroke-width="2" fill="none"/>','Phone',74,(S.kin.some(k=>k.id==='dolores')&&!S.fakeOut)||(S.mp.krypto>0&&S.dag>=6)||(S.dag===7&&!S.law));
+  s+=hs('skap',[126,64,78,141],R(126,64,78,141,'#7b4a31',4)+R(164,70,2,129,'#5e3622')+(S.carry!=='kvast'?R(206,80,5,120,'#e2a83a',2)+R(198,192,22,12,'#c48b2a',3):''),'Cleaning closet',218,S.kin.length&&S.carry!=='kvast');
+ }
+ if(r==='vard'&&S.miss>=50)s+=`<g pointer-events="none"><path d="M233 132 l12 3 M269 132 l-12 3" stroke="#5b3a2a" stroke-width="3" stroke-linecap="round"/>${Ci(300,92,16,'#fff')}${Ci(286,110,5,'#fff')}${Ci(279,119,3,'#fff')}<text x="300" y="99" text-anchor="middle" font-size="20" font-weight="800" fill="#c8372d" font-family="Nunito">?</text></g>`;
+ if(S.wallet===r){const W={hall:[230,262],sov:[262,270],kok:[340,262]}[r];s+=hs('wallet',[W[0]-18,W[1]-12,36,24],R(W[0]-16,W[1]-10,32,20,'#5e3622',4)+R(W[0]-12,W[1]-14,22,6,'#7fb069',1)+R(W[0]-6,W[1]-16,18,6,'#a9c98a',1),'Wallet',W[1]+26,1)}
+ if(!S.catLost&&S.catRoom===r){const P={vard:[120,268],kok:[150,262],bad:[240,268],sov:[255,272],hall:[100,268]}[r];s+=hs('cat',[P[0]-26,P[1]-26,52,44],catSVG(P[0],P[1],1.8,catAngry()),catAngry()?'Angry cat!':'Mittens',P[1]+30,catAngry()&&S.carry==='kattmat')}
+ const KP={vard:[[140,236],[86,250]],hall:[[256,226],[214,250]]};
+ S.kin.forEach((k,i)=>{if(k.room!==r)return;const idx=S.kin.filter((x,j)=>j<i&&x.room===r).length,[x,y]=KP[r][idx%2];s+=hs('kin'+i,[x-26,y-60,52,80],person(x,y,2.1,k.col,'#4a3428',{mood:.8,paper:k.blank})+(k.id==='lennart'?'':Ci(x,y-62,11,'#e2a83a')+`<text x="${x}" y="${y-58}" text-anchor="middle" font-size="11" font-weight="800" fill="#2d1b28" font-family="Nunito">$</text>`),k.n,y+40,1)});
+ if(S.min>=1140)s+=R(0,0,400,300,'#1a144055').replace('/>',' pointer-events="none"/>');
+ return`<svg viewBox="0 0 400 300" role="img" aria-label="${RLONG[r]}">${DEFS}${s}</svg>`;
+}
+$('scene').addEventListener('click',e=>{const g=e.target.closest('[data-h]');if(g&&!busy&&!S.end&&S.intro)openSheet(g.dataset.h)});
+
+/* ---------- mormors växter ---------- */
+function plantSVG(id){const p=S.pl[id],d=PL[id],x=d.x,y=d.y,s=p.s,dry=p.w<20,lc=dry?'#a8a26a':'#5f9e5b',lc2=dry?'#8c8a55':'#4f8a4c',k=.6+s*.18,rot=dry?28:0;
+ let leaves='';
+ if(id==='pel'){for(let i=0;i<3+s*2;i++){const a=-80+i*(160/(2+s*2)),r=(10+s*5)*(0.8+(i%2)*.3);leaves+=`<g transform="rotate(${a+(a>0?rot:-rot)} ${x} ${y-4})"><ellipse cx="${x}" cy="${y-4-r}" rx="${4+s}" ry="${r/2+2}" fill="${i%2?lc:lc2}"/></g>`}
+  if(s>=3&&!dry)for(let i=0;i<(s===4?4:2);i++){const a=-60+i*40,fx=x+Math.sin(a*Math.PI/180)*(20+s*4),fy=y-14-Math.cos(a*Math.PI/180)*(20+s*4);leaves+=`<line x1="${x}" y1="${y-6}" x2="${fx}" y2="${fy}" stroke="${lc2}" stroke-width="1.5"/>`+(s===4?[0,1,2,3,4].map(j=>Ci(fx+Math.cos(j*1.26)*4,fy+Math.sin(j*1.26)*4,3.2,'#d9334a')).join('')+Ci(fx,fy,2,'#ffd34d'):Ci(fx,fy,3,'#5f9e5b')+Ci(fx,fy-2,2,'#d9334a'))}}
+ if(id==='kry'){for(let i=0;i<2+s*2;i++){const a=-60+i*(120/(1+s*2));leaves+=`<g transform="rotate(${a+(a>0?rot:-rot)} ${x} ${y-2})"><path d="M${x} ${y-2} q-${3+s} -${6+s*3} 0 -${10+s*5} q${3+s} ${4+s*3} 0 ${10+s*5}z" fill="${i%2?lc:'#7fb069'}"/></g>`}}
+ if(id==='ros'){leaves+=`<path d="M${x} ${y-4} q${dry?8:2} -${12+s*6} ${dry?10:0} -${16+s*9}" stroke="${dry?'#8c6a3a':'#4f7a3c'}" stroke-width="2.5" fill="none"/>`;for(let i=0;i<s*2;i++){const yy=y-10-i*(4+s);leaves+=`<ellipse cx="${x+(i%2?6:-6)}" cy="${yy}" rx="4" ry="2.4" fill="${lc}" transform="rotate(${i%2?30:-30} ${x+(i%2?6:-6)} ${yy})"/>`}
+  const ty=y-20-s*9;if(s===3&&!dry)leaves+=E(x,ty,3.5,5.5,'#d9467a')+`<path d="M${x-3} ${ty+3} l3 -4 l3 4" fill="#5f9e5b"/>`;if(s===4&&!dry)leaves+=Ci(x,ty,8,'#d9467a')+Ci(x,ty,5,'#e86a94')+Ci(x,ty,2.5,'#f6a1bf')}
+ return`<g>${leaves}${R(x-11,y-4,22,18,'#c4683f',3)}${R(x-13,y-6,26,5,'#a8552f',2)}${E(x,y-5,10,2,p.w>40?'#4a3428':'#8c6a4a')}${dry?`<text x="${x+16}" y="${y-18}" font-size="12" font-weight="800" fill="#c8372d" font-family="Nunito">!</text>`:''}</g>`}
+function plantHS(id){const d=PL[id],p=S.pl[id];return hs('p_'+id,[d.x-24,d.y-60,48,78],plantSVG(id),d.n,d.y+26,p.w<25)}
+function plantActs(id){const d=PL[id],p=S.pl[id],A=(l,f,st='',m=0)=>({l,f,st,m}),a=[];
+ a.push(A('Water',()=>{p.w=cl(p.w+55);sfx('pick');say('You',p.w>95?'Oops, that was a bit too much water.':'Glug glug. '+d.n+' perks up right away.')},p.w<40?'gold':'',5));
+ if(!S.plFed||!S.plFed[id])a.push(A('Give plant food',()=>{S.plFed=S.plFed||{};S.plFed[id]=1;sfx('coin');say('You','A bit of plant food – it’ll grow extra fast tonight if you water it well.')},'',5));
+ a.push(A('Talk to the plant',()=>{S.glad=cl(S.glad+2);say('Granny',rnd(['Yes, talk to it! Plants love that.','Grandpa sang to the geraniums. They bloomed like crazy.','Tell it it’s pretty. Works on me too.']))},'alt',5));
+ if(id==='ros'&&p.s>=4&&S.roseDay!==S.dag)a.push(A('Pick a rose for Granny',()=>{S.roseDay=S.dag;S.carry='ros';sfx('win');say('You','You pick the most beautiful rose.')},'gold',2));
+ return[d.n,`${d.st[p.s].charAt(0).toUpperCase()+d.st[p.s].slice(1)} (stage ${p.s} of 4). Water: ${Math.round(p.w)} %.${p.w<20?' Its leaves are drooping!':''}`,a]}
+function growPlants(){const out=[];for(const id in PL){const p=S.pl[id],avg=p.n?p.sum/p.n:p.w,fed=S.plFed&&S.plFed[id];let ch=0;if(avg>=35&&p.w>5){ch=1+(fed&&avg>=50&&p.s<3?1:0)}else if(avg<15)ch=-1;const o=p.s;p.s=Math.max(0,Math.min(4,p.s+ch));p.sum=0;p.n=0;if(p.s>o)out.push(`${PL[id].n} grew – now ${PL[id].st[p.s]}!`);else if(p.s<o)out.push(`${PL[id].n} wilted a little from thirst.`);if(p.s===4&&o<4){S.glad=cl(S.glad+10);S.fort=cl(S.fort+4)}}S.plFed={};return out}
+
+/* ---------- tips, rum, panel ---------- */
+const susText=()=>S.miss<25?'Trusts you':S.miss<50?'A bit unsure':S.miss<75?'Suspicious':'Sees right through you';
+function hint(){
+ const c=S.carry,kn=S.kin[0];
+ if(S.catLost)return'Mittens is gone! Walk through the rooms and tap “Look for Mittens here”.';
+ if(kn&&kn.id==='lennart')return'Uncle Leonard is in the hallway. Invite him in to see Granny – he really is family!';
+ if(kn&&kn.id==='dolores'&&!S.fakeOut)return'Cousin Dolores claims she’s family. Expose her: ask a test question, or call the lawyer on the hallway phone.';
+ if(kn)return kn.n+(kn.blank&&kn.room==='vard'?' is getting Granny to sign the form! Tear it up in the living room!':' is in '+RLONG[kn.room]+' – go there and tap them to chase them out.');
+ if(catAngry())return c==='kattmat'?'Give the cat food to Mittens – tap her or the bowl in the kitchen.':'Mittens is angry and hungry! Get cat food from the fridge in the kitchen.';
+ if(S.olycka)return c==='klader'?'Go to Granny in the living room and help her change.':'Granny has had an accident. Get clean clothes from the wardrobe in the bedroom.';
+ if(c==='planbok')return'Give the wallet to Granny in the living room – or…';
+ if(S.miss>=60)return'Granny suspects you! Talk to her, return the jewelry and leave the cupboards alone.';
+ if(c==='mat'||c==='jul'||c==='klapp')return'Give '+ITEM[c]()+' to Granny in the living room.';
+ if(medDue())return c==='medicin'?'Give the medicine to Granny in the living room.':'Time for Granny’s medicine – it’s in the medicine cabinet in the bathroom.';
+ if(S.mat<45)return'Granny is hungry. Cook food on the stove in the kitchen.';
+ if(S.dag===4&&!S.c.jul)return'Make Christmas dinner on the stove in the kitchen.';
+ {const dry=Object.keys(PL).find(id=>S.pl[id].w<20);if(dry)return PL[dry].n+' i '+RLONG[PL[dry].room]+' is thirsty. Water it!'}
+ if(S.stad<35)return'It’s messy. Deep-clean with the mop in the bathroom.';
+ if(S.ork<=2)return'You’re tired. Eat a sandwich or rest in the bed.';
+ const g=ch().goals.find(x=>!x[1](S));
+ if(S.wish&&!S.wishDone&&(!g||Math.floor(S.min/60)%2))return'Granny’s wish: '+WISH[S.wish]+'.';
+ return g?'Next goal: '+g[0]+'.':'All quiet. Granny has probably hidden money in the cupboards… (yellow dots)';
+}
+function badge(r){
+ if(S.kin.some(k=>k.room===r))return 1;
+ if(Object.keys(PL).some(id=>PL[id].room===r&&S.pl[id].w<20))return 1;
+ if(r==='vard')return S.mat<40||S.glad<35||S.olycka||['mat','jul','klapp','klader'].includes(S.carry)||(S.carry==='medicin'&&medDue());
+ if(r==='kok')return catAngry()&&S.carry!=='kattmat'||S.mat<40&&S.carry!=='mat';
+ if(r==='bad')return medDue()&&S.carry!=='medicin';
+ if(r==='sov')return S.olycka&&S.carry!=='klader';
+ return 0;
+}
+$('rooms').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy||S.end||!S.intro||b.dataset.r===S.room)return;S.room=b.dataset.r;spend(3);sfx('pick');render();save()});
+const last={};function set(id,html){if(last[id]!==html){last[id]=html;$(id).innerHTML=html}}
+function render(){
+ $('clock').textContent=`Day ${S.dag} · ${hhmm(S.min)}`;$('borsBtn').style.display=S.dag>=5?'':'none';$('kr').textContent=fmt(S.kr);$('jw').textContent='Jewels '+S.jewels.length;
+ $('ork').textContent='♥'.repeat(Math.max(0,S.ork))+'♡'.repeat(5-Math.max(0,S.ork));
+ $('carry').textContent=S.carry?'Carrying: '+ITEM[S.carry]():'Empty-handed';
+ const sv=Math.round(S.miss),sc=sv<25?'#4f86b8':sv<50?'#e2a83a':'#c8372d';const tv=Math.round(S.fort),tc=tv<35?'#c8372d':tv<60?'#e2a83a':'#4f86b8';set('sus',`<svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true"><path d="M13 20 L3 10 a5.5 5.5 0 0 1 10 -6 a5.5 5.5 0 0 1 10 6Z" fill="${tc}"/></svg><div><div style="font-size:12px;opacity:.8">Granny’s trust – the goal of the game</div><div class="track"><div class="fill" style="width:${tv}%;background:${tc}"></div></div></div><em style="color:${tc}">${tv} %</em><svg width="26" height="16" viewBox="0 0 26 16" aria-hidden="true"><path d="M1 8 Q13 -4 25 8 Q13 20 1 8Z" fill="none" stroke="${sc}" stroke-width="2.4"/><circle cx="13" cy="8" r="3.6" fill="${sc}"/></svg><div><div style="font-size:12px;opacity:.8">Granny’s suspicion</div><div class="track"><div class="fill" style="width:${sv}%;background:${sc}"></div></div></div><em style="color:${sc}">${susText()}</em>`);
+ $('hint').textContent=rn(hint());set('scene',scene());
+ set('rooms',Object.entries(ROOMS).map(([k,n])=>`<button data-r="${k}" class="${k===S.room?'on':''}">${n}${badge(k)&&k!==S.room?'<i></i>':''}</button>`).join(''));
+ set('chips',S.catLost?'<button class="gold" id="findCat">Look for Mittens here</button>':'');
+ if(S.catLost)$('findCat').onclick=()=>{if(busy)return;if(S.room===S.catHid){S.catLost=false;S.catRoom=S.room;S.c.found=1;S.glad=cl(S.glad+15);sfx('win');notify('You found Mittens!',{kok:'She was in the pantry eating herring.',bad:'She was asleep in the bathtub.',sov:'She was inside the wardrobe among the cardigans.',hall:'She was hiding in Grandpa’s old coat.'}[S.room]);spend(5)}else{say('You',rnd(['No Mittens here…','Psst psst psst… silence.','She usually likes dark, soft places.','Not here either.']));spend(10)}render();save()};
+ $('gTitle').textContent=rn(`Day ${S.dag}: ${ch().t}`);
+ set('goals',rn((S.wish?`<div class="goal ${S.wishDone?'done':''}" style="color:var(--plum)"><b>${S.wishDone?'✓':'♥'}</b>${WISH[S.wish]}</div>`:'')+ch().goals.map(g=>{const d=g[1](S);return`<div class="goal ${d?'done':''}"><b>${d?'✓':'○'}</b>${g[0]}</div>`}).join('')));
+ const bars=[['Granny fed',S.mat],['Granny happy',S.glad],['Granny’s health',S.halsa],['Mittens fed',S.katMat],['Cleaned',S.stad],['Trust',S.fort]];
+ $('bars').innerHTML='<h2>Status</h2>'+bars.map(([l,v])=>`<div class="bar"><span>${l}</span><div class="track"><div class="fill" style="width:${v}%;background:${v<25?'#c8372d':v<55?'#e2a83a':'#4f86b8'}"></div></div></div>`).join('')+`<div class="money">Granny’s fortune: ${fmt(total())}</div>`;
+}
+
+render();
+if(S.end==='test'||S.end==='film')testament();else if(S.end==='day'){S.end=null;endDay()}else title();
+}
+</script>
+<script src="native.js"></script>
+</body>
+</html>
