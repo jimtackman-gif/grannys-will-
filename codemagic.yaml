@@ -1,5 +1,5 @@
 # Codemagic: builds Granny's Will in the cloud on a Mac and sends it to TestFlight.
-# You only need to change the TWO lines marked  <-- CHANGE
+# Bundle id: com.jimtackman.grannyswill (must match Apple Developer + App Store Connect)
 workflows:
   ios-release:
     name: Granny's Will – iOS
@@ -12,9 +12,9 @@ workflows:
       xcode: latest
       ios_signing:
         distribution_type: app_store
-        bundle_identifier: com.yourname.grannyswill   # <-- CHANGE (same as in App Store Connect)
+        bundle_identifier: com.jimtackman.grannyswill
       vars:
-        BUNDLE_ID: com.yourname.grannyswill            # <-- CHANGE (same as above)
+        BUNDLE_ID: com.jimtackman.grannyswill
         XCODE_PROJECT: ios/App/App.xcodeproj
         XCODE_SCHEME: App
     scripts:
@@ -22,7 +22,7 @@ workflows:
         script: npm install
       - name: Set bundle id
         script: |
-          sed -i '' "s/com.yourname.grannyswill/$BUNDLE_ID/g" ios/App/App.xcodeproj/project.pbxproj capacitor.config.json
+          sed -i '' "s/com.jimtackman.grannyswill/$BUNDLE_ID/g" ios/App/App.xcodeproj/project.pbxproj capacitor.config.json
       - name: Copy game into the app
         script: npx cap sync ios
       - name: Signing
