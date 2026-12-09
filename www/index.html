@@ -203,10 +203,10 @@ function buyCoin(){const n=Math.floor(100000/S.px.krypto);S.formo-=100000;S.mp.k
 const PL={pel:{n:'The geranium',room:'vard',x:378,y:150,st:['a small shoot','a little plant','a lush plant','buds','in full bloom']},kry:{n:'The herbs',room:'kok',x:128,y:128,st:['seeds in the soil','small sprouts','small leaves','fragrant basil','a real herb bush']},ros:{n:'Granny’s rose',room:'sov',x:248,y:112,st:['a dry stick','new shoots','green leaves','a rosebud','a blooming rose']}};
 const plDef=()=>({pel:{w:70,s:1,sum:0,n:0},kry:{w:50,s:0,sum:0,n:0},ros:{w:40,s:0,sum:0,n:0}});
 /* ---------- tillstånd ---------- */
-const newDay=()=>({min:420,med1:false,med2:false,c:{clean:0,talk:0,meals:0,fed:0,cards:0,kin:0,blank:0,loot:0,found:0,olycka:0,jul:0,gift:0,fake:0,lennart:0},searched:{},ev:{},got:{},kin:[],catLost:false,catHid:null,olycka:false,catNext:0,catMove:0,intro:false,evc:0,wish:rnd(['semla','blommor','promenad','bingo','album','dans','kottbullar']),wishDone:0,wallet:null,walletAt:600+Math.floor(Math.random()*400),stole:0,called:0});
+const newDay=()=>({min:420,med1:false,med2:false,c:{clean:0,talk:0,meals:0,fed:0,cards:0,kin:0,blank:0,loot:0,found:0,olycka:0,jul:0,gift:0,fake:0,lennart:0},searched:{},ev:{},got:{},kin:[],catLost:false,catHid:null,olycka:false,catNext:0,catMove:0,intro:false,evc:0,wish:rnd(['semla','blommor','promenad','album','dans','kottbullar']),wishDone:0,wallet:null,walletAt:600+Math.floor(Math.random()*400),stole:0,called:0});
 const fresh=()=>Object.assign({dag:1,mat:70,glad:65,halsa:85,katMat:80,katGlad:70,stad:70,fort:50,miss:15,calm:1,pl:plDef(),plFed:{},talked:[],formo:600000,mp:{sill:1000,gruv:400,krypto:0},yp:{sill:0,gruv:0,krypto:0},px:{sill:120,gruv:340,krypto:10},prev:{sill:120,gruv:340,krypto:10},law:0,fakeOut:0,coinPaid:0,lawCost:0,kr:0,jewels:[],upg:{},room:'vard',catRoom:'vard',carry:null,ork:5,end:null},newDay());
 let S=fresh();
-try{const s=JSON.parse(localStorage.getItem('granny-en1'));if(s&&s.dag){if(!s.mp)s.formo-=256000;if(!s.pl)s.pl=plDef();S=Object.assign(fresh(),s)}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('granny-en1'));if(s&&s.dag){if(!s.mp)s.formo-=256000;if(!s.pl)s.pl=plDef();S=Object.assign(fresh(),s);if(S.wish==='bingo')S.wish='album'}}catch(e){}
 const save=()=>{try{localStorage.setItem('granny-en1',JSON.stringify(S))}catch(e){}};
 const ch=()=>CH[S.dag];
 const catAngry=()=>!S.catLost&&S.katMat<25;
@@ -317,7 +317,7 @@ function H(id){
  const O={
   balk:['Granny’s slippers','A pair of pink slippers with pompoms. Perfect for practicing throws at the dinner table.',[A('Practice slipper throwing',()=>toffel({practice:true}),'gold',0)]],
   hylla:['The bookshelf','Granny’s crime novels and photo album.',[A('Look at the photo album with Granny (mini-game)',()=>memory(),'gold',0)]],
-  soffa:['The sofa','Old but comfy.',[A('Play Bingo Night with Granny',()=>bingo(),'gold',0),A('Watch TV with Granny',()=>{S.glad=cl(S.glad+12);say('Granny','Bingo Night! This time we’re going to win.')},'',30)]],
+  soffa:['The sofa','Old but comfy.',[A('Do a jigsaw puzzle with Granny',()=>{S.glad=cl(S.glad+15);S.fort=cl(S.fort+1);say('Granny','A 1000-piece lighthouse! We’ll finish it by Christmas. Maybe.')},'gold',45),A('Watch TV with Granny',()=>{S.glad=cl(S.glad+12);say('Granny','My quiz show is on! I know all the answers. Shh!')},'',30)]],
   spis:['The stove','Time for '+meal()+'.',[A('Cook Granny’s meatballs (mini-game)',()=>kottbullar(),'gold',0),A('Cook '+meal()+' snabbt',()=>pick('mat'),'alt',15),...(S.wish==='semla'&&!S.wishDone?[A('Bake cream buns',()=>pick('semla'),'gold',40)]:[]),...(S.dag===4?[A('Make Christmas dinner',()=>pick('jul'),'gold',60)]:[])]],
   kyl:['Fridge','Milk, herring and cat food.',[A('Take cat food',()=>pick('kattmat'),'',2),A('Eat a sandwich',()=>{S.ork=Math.min(5,S.ork+1);say('You','Yum. A bit more energy.')},'alt',10)]],
   kak:['The cookie jar','Are there really only cookies in it?',[]],
@@ -328,7 +328,7 @@ function H(id){
   natt:['The nightstand','A lamp and a drawer.',[]],
   gard:['The wardrobe','Cardigans in every color.',[A('Take clean clothes',()=>pick('klader'),'',2)]],
   dorr:['Front door','A peephole and three locks.',[A('Go for a walk with Granny',()=>{S.halsa=cl(S.halsa+10);S.glad=cl(S.glad+12);doWish('promenad');say('Granny','Fresh air! And look, Gertrude’s at the window. Wave!')},'gold',60),A('Look through the peephole',()=>{const n=ch().ev.find(([t],i)=>!S.ev[i]);say('You',n?'Nobody there yet… but someone’s coming at '+hhmm(n[0])+'.':'The stairwell is empty.')},'alt',2)]],
-  tel:['The phone','An old red rotary phone.',[...(S.dag>=3?[A('Call lawyer Vivian Hart',()=>lawyer(),'gold',0)]:[]),A('Call Bingo Night',()=>{say('You','Busy. As always.')},'alt',5)]],
+  tel:['The phone','An old red rotary phone.',[...(S.dag>=3?[A('Call lawyer Vivian Hart',()=>lawyer(),'gold',0)]:[]),A('Call the TV quiz show',()=>{say('You','Busy. As always.')},'alt',5)]],
   hatt:['The hat rack','Grandpa’s old coat still hangs here.',[]],
   wallet:['Granny’s wallet','Stuffed with hundred-dollar bills.',[A('Take the wallet to Granny',()=>{S.wallet='carried';pick('planbok')},'gold',2),A('Swipe a fifty',()=>{S.kr+=500;S.wallet=null;S.stole=1;S.miss=cl(S.miss+25);sfx('coin');say('You','Nobody will notice anything… right?')},'hit',2)]],
   skap:['Cleaning closet','Vacuum cleaner, bucket and a sturdy broom.',[A('Take the broom',()=>pick('kvast'),'',2)]]
@@ -358,12 +358,13 @@ function closeModal(){$('modal').classList.remove('on');busy=false;if(qf){const[
 const SU=['♥','♦','♠','♣'],pcard=(v,s)=>`<div class="pc" style="color:${s<2?'#c8372d':'#2d1b28'}"><span style="position:absolute;top:6px;left:9px;font-size:15px;line-height:1.1">${CN[v].length>2?CN[v][0]:CN[v]}<br>${SU[s]}</span><span>${SU[s]}</span><span style="position:absolute;bottom:6px;right:9px;font-size:15px;transform:rotate(180deg);line-height:1.1">${CN[v].length>2?CN[v][0]:CN[v]}<br>${SU[s]}</span></div>`;
 const CN=['','Ace','2','3','4','5','6','7','8','9','10','Jack','Queen','King'];
 function cards(){
- let cur=1+Math.floor(Math.random()*13),round=0,wins=0;
- const draw=(msg)=>{modal(`<h2>Higher or lower?</h2><p>Guess if the next card is higher or lower. Round ${round+1} of 3.</p>${pcard(cur,Math.floor(Math.random()*4))}<div class="pc back">?</div><p><b>${msg||'Granny shuffles like a pro.'}</b></p><div class="row"><button id="hi">Higher</button><button id="lo">Lower</button></div>`);$('hi').onclick=()=>g(1);$('lo').onclick=()=>g(-1)};
- const g=d=>{let n;do{n=1+Math.floor(Math.random()*13)}while(n===cur);const ok=(n>cur)===(d>0);if(ok)wins++;sfx(ok?'coin':'bad');round++;const prev=cur;cur=n;
-  if(round<3)draw(`${CN[prev]} → ${CN[n]}. ${ok?'Right!':'Wrong!'} ${ok?'Granny grumbles.':'Granny chuckles.'}`);
-  else{S.glad=cl(S.glad+8+(3-wins)*5);S.fort=cl(S.fort+1);S.miss=cl(S.miss-3);S.c.cards++;spend(30);modal(`<h2>${wins} of 3 correct</h2><p>${CN[prev]} → ${CN[n]}.</p><p>${wins===3?'Granny: “Are you cheating? Your grandpa could never have done that.”':wins===0?'Granny: “Hehe! Granny’s still the best!” She’s in a brilliant mood.':'Granny: “Again tomorrow, okay?”'}</p><div class="row"><button id="ok">Back</button></div>`);$('ok').onclick=closeModal}};
- draw();
+ const F=[['A♥','#c8372d'],['K♠','#2d1b28'],['Q♦','#c8372d'],['J♣','#2d1b28'],['10♥','#c8372d'],['7♠','#2d1b28']];
+ const deck=[...F,...F].map(f=>({f})).sort(()=>Math.random()-.5);let open=[],found=0,moves=0,lock=false;
+ modal(`<h2>Pairs with Granny</h2><p style="font-size:14px">Turn two cards at a time and find all the pairs. Granny is suspiciously good at this.</p><div id="cg" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px">${deck.map((c,i)=>`<button data-c="${i}" class="alt" style="min-height:70px;font-size:20px;padding:4px">🂠</button>`).join('')}</div><p id="cm" style="min-height:40px;font-weight:700;margin-top:8px">Granny: “I never forget a card, dear.”</p>`);
+ $('cg').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(lock)return;const i=+b.dataset.c,c=deck[i];if(open.includes(i)||b.dataset.done)return;b.textContent=c.f[0];b.style.color=c.f[1];b.style.background='#fff';open.push(i);sfx('pick');
+  if(open.length===2){moves++;const[a,d]=open;if(deck[a].f===deck[d].f){[a,d].forEach(k=>$('cg').querySelector(`[data-c="${k}"]`).dataset.done=1);found++;open=[];sfx('coin');$('cm').textContent=rnd(['Granny: “Ooh, well spotted!”','Granny: “Your grandpa never found that one.”','Granny: “Sharp as a tack, just like me.”']);
+    if(found===6){const st=moves<=9?3:moves<=13?2:1;S.glad=cl(S.glad+15);S.fort=cl(S.fort+1);S.miss=cl(S.miss-3);S.c.cards++;spend(30);setTimeout(()=>gameEnd('All pairs found',`You found all pairs in ${moves} tries. Granny: “Again tomorrow, okay?”`,st),1200)}}
+   else{lock=true;setTimeout(()=>{open.forEach(k=>{const x=$('cg')?.querySelector(`[data-c="${k}"]`);if(x){x.textContent='🂠';x.style.color='';x.style.background=''}});open=[];lock=false},800)}}});
 }
 const JEWELS=[['a gold ring',4500],['a pearl necklace',8000],['a silver brooch',2500],['Grandpa’s pocket watch',12000],['diamond earrings',20000],['a gold link',6000]];
 const JUNK=['Dentures. Gross!','Old buttons','Receipt from 1987','Hairpins','Love letter from Grandpa, 1943','A moldy cheese?!'];
@@ -585,7 +586,7 @@ const TALK=[
   ['It’s your money. Do what you want.',{miss:-10,fort:3},'Wisely said. That’s exactly what I plan to do.'],
   ['Give it all to me, of course!',{miss:30},'There you go. The mask finally slipped.']]}
 ];
-const SMALL=['When I was young we danced all night in the barn.','A bun used to cost ten cents.','Mittens is smarter than the whole city council.','Bingo Night was better in the old days.'];
+const SMALL=['When I was young we danced all night in the barn.','A bun used to cost ten cents.','Mittens is smarter than the whole city council.','Television was better in the old days.'];
 function talk(){
  const free=x=>!S.talked.includes(x.id)&&x.c(),t=TALK.filter(free).sort((a,b)=>(b.p||0)-(a.p||0))[0];
  const face=`<svg viewBox="-30 -40 60 60" width="84" height="84" aria-hidden="true">${person(0,0,1.6,'#3f6fa0','#d8d6d6',{bun:1,glass:1,mood:S.miss>=50?.4:.9})}</svg>`;
@@ -749,7 +750,7 @@ function bors(){
 $('borsBtn').onclick=()=>{if(!S.end)bors()};
 
 /* ---------- händelser, önskningar och bingo ---------- */
-const WISH={dans:'Granny wants to dance the foxtrot – tap Granny',kottbullar:'Granny wants real meatballs – cook them on the stove',semla:'Granny is craving cream buns – bake them on the stove',blommor:'Granny wants flowers – buy them in the Shop',promenad:'Granny wants to go for a walk – the front door in the hallway',bingo:'Granny wants to play Bingo Night – the sofa',album:'Granny wants to look at the photo album – the bookshelf'};
+const WISH={dans:'Granny wants to dance the foxtrot – tap Granny',kottbullar:'Granny wants real meatballs – cook them on the stove',semla:'Granny is craving cream buns – bake them on the stove',blommor:'Granny wants flowers – buy them in the Shop',promenad:'Granny wants to go for a walk – the front door in the hallway',album:'Granny wants to look at the photo album – the bookshelf'};
 function doWish(id){if(S.wish===id&&!S.wishDone){S.wishDone=1;S.fort=cl(S.fort+6);S.kr+=200;sfx('win');setTimeout(()=>notify('Granny’s wish fulfilled!','Trust +6 and $20.'),300)}}
 const EVT=[
  {id:'bedrag',c:()=>S.dag>=2,t:'A suspicious phone call',q:'The phone rings. “Hi Granny, it’s me! I lost my phone and need $2,000 on Venmo, NOW!” Granny looks at you, puzzled. That’s not your voice.',o:[
@@ -764,7 +765,7 @@ const EVT=[
   ['Invite her for coffee',()=>{S.glad=cl(S.glad+10);return'Gertrude and Granny gossip for an hour. Best moment of the whole week.'}],
   ['Ask what else she has seen',()=>{S.fort=cl(S.fort+3);return'Roger has measured the living room. Apparently he plans to sell the apartment. Good to know.'}],
   ['Close the door',()=>{S.glad=cl(S.glad-3);return'Gertrude mutters something about “young people”.'}]]},
- {id:'strom',c:()=>true,t:'Power outage!',q:'Something went bang and everything went dark. The fridge goes quiet and the TV dies in the middle of Bingo Night.',o:[
+ {id:'strom',c:()=>true,t:'Power outage!',q:'Something went bang and everything went dark. The fridge goes quiet and the TV dies in the middle of her quiz show.',o:[
   ['Light candles and tell ghost stories',()=>{S.glad=cl(S.glad+15);S.miss=cl(S.miss-3);return'Granny tells the story of the ghost in the barn in 1958. You’ll never sleep again.'}],
   ['Grill hot dogs on the balcony',()=>{S.mat=cl(S.mat+30);S.glad=cl(S.glad+8);return'The neighbors are jealous. Granny eats three.'}],
   ['Call the power company',()=>{S.kr=Math.max(0,S.kr-200);return'40 minutes on hold. The power comes back on its own.'}]]},
@@ -802,16 +803,7 @@ function showCard(id){
   const d=[['Happiness','glad'],['Suspicion','miss'],['Trust','fort'],['Money','kr']].map(([l,k])=>{const v=Math.round(S[k]-b4[k]);return v?`<span style="color:${(k==='miss')===(v>0)?'#c8372d':'#4f86b8'}">${l} ${v>0?'+':''}${v}</span>`:''}).filter(Boolean).join(' · ');
   modal(`<h2>${e.t}</h2><p style="font-size:17px">${r}</p><p style="font-size:14px"><b>${d}</b></p><div class="row"><button id="ok">Continue</button></div>`);$('ok').onclick=()=>{if(nextGame){const f=nextGame;nextGame=null;f()}else closeModal()}});
 }
-function bingo(pr){
- const all=[...Array(30)].map((_,i)=>i+1).sort(()=>Math.random()-.5),card=all.slice(0,9),pool=[...Array(30)].map((_,i)=>i+1).sort(()=>Math.random()-.5);
- let drawn=[],marked=new Set,iv,done=false,k=0;
- modal(`<h2>Bingo Night!</h2><p style="font-size:14px">Tap your card when the number is drawn. Three in a row wins!</p><div class="big" id="bn">–</div><div id="bg" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:280px;margin:0 auto">${card.map(n=>`<button class="alt" data-n="${n}" style="min-height:64px;font-size:22px">${n}</button>`).join('')}</div><p id="bm" style="min-height:44px;font-weight:800">Granny: “Hush now, it’s starting!”</p>`);
- const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
- const fin=win=>{done=true;clearInterval(iv);if(!pr){S.glad=cl(S.glad+(win?25:10));spend(30);doWish('bingo');if(win)S.kr+=500}if(win)sfx('win');
-  modal(`<h2>${win?'BINGO!':'No win'}</h2><p>${win?'Granny jumps off the sofa (almost). You win $50 and a bag of cheese puffs!':'Granny: “It’s rigged! It always has been.” But she had fun.'}</p><div class="row"><button id="ok">Back</button></div>`);$('ok').onclick=closeModal};
- $('bg').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(done)return;const n=+b.dataset.n;if(drawn.includes(n)){marked.add(n);b.className='gold';sfx('coin');if(lines.some(l=>l.every(i=>marked.has(card[i]))))setTimeout(()=>fin(true),400)}else{$('bm').textContent='Granny: “That number hasn’t come up, dear!”';sfx('bad')}});
- iv=setInterval(()=>{if(done)return;if(k>=18)return fin(false);const n=pool[k++];drawn.push(n);if($('bn'))$('bn').textContent=n;sfx('pick');if(card.includes(n)&&$('bm'))$('bm').textContent=rnd(['Granny: “We’ve got THAT one!”','Granny: “Tap, tap!”','Granny: “There! There!”'])},1400);
-}
+
 
 function bigHead(c,x,y,k,col,hits,ko,t){
  c.save();c.translate(x,y);
@@ -1044,7 +1036,7 @@ function shop(){
  $('box').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const u=UPG.find(x=>x[0]===b.dataset.u);if(S.kr<u[2])return;S.kr-=u[2];sfx('coin');if(['klapp','blommor'].includes(u[0]))S.carry=u[0];else S.upg[u[0]]=1;shop()});
  $('ok').onclick=closeModal;
 }
-$('trainBtn').onclick=()=>{if(S.end)return;modal(`<h2>Mini-games</h2><p>Training costs no hearts, money or time.</p><div class="shop"><div class="item"><div><b>Blow Off Steam</b><span>Just hit. No time, no losing.</span></div><button id="angb" class="hit">Punch</button></div></div><h3 style="font-size:20px;color:var(--plum);margin-top:10px">Slippers at the Dinner Table</h3><div class="shop"><div class="item"><div><b>Practice range</b><span>Unlimited slippers, new targets all the time</span></div><button id="tpr" class="gold">Practice</button></div>${TLEV.slice(1).map((L,i)=>i+1).map(n=>`<div class="item"><div><b>${TLEV[n].n}</b><span>${TLEV[n].t} slippers${TLEV[n].wind?' · wind':''}</span></div><button data-tv="${n}" class="gold">Kasta</button></div>`).join('')}</div><h3 style="font-size:20px;color:var(--plum);margin-top:12px">Grenades on the family’s houses</h3><div class="shop">${HLEV.slice(1).map((L,i)=>`<div class="item"><div><b>${L.n}</b><span>${L.t||Object.values(L.ammo).reduce((x,y)=>x+y,0)} grenades${L.ammo&&L.ammo.studs?' · studs':''}${L.ammo&&L.ammo.mega?' · mega':''}</span></div><button data-hu="${i+1}" class="hit">Kasta</button></div>`).join('')}</div><h3 style="font-size:20px;color:var(--plum);margin-top:12px">With Granny</h3><div class="shop">${[['kb','Granny’s Meatballs','Roll and fry'],['mem','The Photo Album','Memory Lane'],['dn','Foxtrot','Dance to the beat'],['ms','Mouse Hunt','Catch the mice'],['bi','Bingo Night','Three in a row']].map(([id,n,d])=>`<div class="item"><div><b>${n}</b><span>${d}</span></div><button data-g="${id}" class="gold">Play</button></div>`).join('')}</div><h3 style="font-size:20px;color:var(--plum);margin-top:12px">Boxing</h3><div class="shop">${Object.keys(STY).map(id=>`<div class="item"><div><b>${KIN[id][0]}</b><span>${STY[id].d}</span></div><button data-t="${id}" class="hit">Boxas</button></div>`).join('')}</div><div class="row"><button id="ok" class="alt">Close</button></div>`);$('tpr').onclick=()=>toffel({practice:true});$('box').querySelectorAll('[data-hu]').forEach(b=>b.onclick=()=>toffel({hus:+b.dataset.hu}));$('angb').onclick=()=>angan();$('box').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>({kb:()=>kottbullar(1),mem:()=>memory(1),dn:()=>dans(1),ms:()=>moss(1),bi:()=>bingo(1)})[b.dataset.g]());$('box').querySelectorAll('[data-tv]').forEach(b=>b.onclick=()=>toffel({level:+b.dataset.tv}));$('box').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const id=b.dataset.t;boxa({id,n:KIN[id][0],col:KIN[id][1],practice:true})});$('ok').onclick=closeModal};
+$('trainBtn').onclick=()=>{if(S.end)return;modal(`<h2>Mini-games</h2><p>Training costs no hearts, money or time.</p><div class="shop"><div class="item"><div><b>Blow Off Steam</b><span>Just hit. No time, no losing.</span></div><button id="angb" class="hit">Punch</button></div></div><h3 style="font-size:20px;color:var(--plum);margin-top:10px">Slippers at the Dinner Table</h3><div class="shop"><div class="item"><div><b>Practice range</b><span>Unlimited slippers, new targets all the time</span></div><button id="tpr" class="gold">Practice</button></div>${TLEV.slice(1).map((L,i)=>i+1).map(n=>`<div class="item"><div><b>${TLEV[n].n}</b><span>${TLEV[n].t} slippers${TLEV[n].wind?' · wind':''}</span></div><button data-tv="${n}" class="gold">Kasta</button></div>`).join('')}</div><h3 style="font-size:20px;color:var(--plum);margin-top:12px">Grenades on the family’s houses</h3><div class="shop">${HLEV.slice(1).map((L,i)=>`<div class="item"><div><b>${L.n}</b><span>${L.t||Object.values(L.ammo).reduce((x,y)=>x+y,0)} grenades${L.ammo&&L.ammo.studs?' · studs':''}${L.ammo&&L.ammo.mega?' · mega':''}</span></div><button data-hu="${i+1}" class="hit">Kasta</button></div>`).join('')}</div><h3 style="font-size:20px;color:var(--plum);margin-top:12px">With Granny</h3><div class="shop">${[['kb','Granny’s Meatballs','Roll and fry'],['mem','The Photo Album','Memory Lane'],['dn','Foxtrot','Dance to the beat'],['ms','Mouse Hunt','Catch the mice']].map(([id,n,d])=>`<div class="item"><div><b>${n}</b><span>${d}</span></div><button data-g="${id}" class="gold">Play</button></div>`).join('')}</div><h3 style="font-size:20px;color:var(--plum);margin-top:12px">Boxing</h3><div class="shop">${Object.keys(STY).map(id=>`<div class="item"><div><b>${KIN[id][0]}</b><span>${STY[id].d}</span></div><button data-t="${id}" class="hit">Boxas</button></div>`).join('')}</div><div class="row"><button id="ok" class="alt">Close</button></div>`);$('tpr').onclick=()=>toffel({practice:true});$('box').querySelectorAll('[data-hu]').forEach(b=>b.onclick=()=>toffel({hus:+b.dataset.hu}));$('angb').onclick=()=>angan();$('box').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>({kb:()=>kottbullar(1),mem:()=>memory(1),dn:()=>dans(1),ms:()=>moss(1)})[b.dataset.g]());$('box').querySelectorAll('[data-tv]').forEach(b=>b.onclick=()=>toffel({level:+b.dataset.tv}));$('box').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const id=b.dataset.t;boxa({id,n:KIN[id][0],col:KIN[id][1],practice:true})});$('ok').onclick=closeModal};
 $('shopBtn').onclick=()=>{if(!S.end)shop()};
 
 /* ---------- dag och testamente ---------- */
